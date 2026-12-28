@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>SPlusWorkbench</AssemblyName>
+    <Version>0.3.3</Version>
+    <AssemblyTitle>Tims S+ WorkBench</AssemblyTitle>
+    <Product>Tims S+ WorkBench</Product>
+    <Authors>Tim Gray</Authors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <EmbeddedResource Include="SimplPlus.xshd" />
+    <EmbeddedResource Include="AboutText.txt" LogicalName="SPlusWorkbench.AboutText.txt" />
+  </ItemGroup>
+</Project>

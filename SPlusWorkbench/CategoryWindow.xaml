@@ -1,0 +1,60 @@
+<Window x:Class="SPlusWorkbench.CategoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add Category" Width="480" Height="590" MinWidth="400" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WorkbenchBackground}" Foreground="{DynamicResource WorkbenchText}">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <TextBlock Text="Symbol Tree Categories" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Text="Filter" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBox x:Name="FilterBox" TextChanged="FilterChanged" Padding="5"/>
+      </DockPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <StackPanel x:Name="CustomPanel" Visibility="Collapsed" Margin="0,0,0,10">
+        <TextBlock Text="Custom category name" Margin="0,0,0,4"/>
+        <TextBox x:Name="CustomNameBox" TextChanged="CustomNameChanged" Padding="5"/>
+      </StackPanel>
+      <TextBlock x:Name="PreviewText" FontFamily="Consolas" TextWrapping="Wrap"
+                 Foreground="{DynamicResource WorkbenchMuted}" MinHeight="24" Margin="0,0,0,10"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="InsertButton" Content="Insert" Click="InsertClick" IsDefault="True"
+                Padding="14,5" Margin="0,0,8,0" IsEnabled="False"/>
+        <Button Content="Cancel" IsCancel="True" Padding="14,5"/>
+      </StackPanel>
+    </StackPanel>
+    <ListBox x:Name="CategoryList" SelectionChanged="CategorySelectionChanged" MouseDoubleClick="CategoryDoubleClick"
+             Background="{DynamicResource WorkbenchSurface}" Foreground="{DynamicResource WorkbenchText}"
+             BorderBrush="{DynamicResource WorkbenchBorder}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemContainerStyle>
+        <Style TargetType="ListBoxItem">
+          <Setter Property="Padding" Value="7,3"/>
+          <Setter Property="MinHeight" Value="0"/>
+          <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}">
+                  <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+                  </Trigger>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource WorkbenchAccent}"/>
+                    <Setter TargetName="Row" Property="BorderThickness" Value="2,0,0,0"/>
+                    <Setter TargetName="Row" Property="Padding" Value="5,3,7,3"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </ListBox.ItemContainerStyle>
+    </ListBox>
+  </DockPanel>
+</Window>

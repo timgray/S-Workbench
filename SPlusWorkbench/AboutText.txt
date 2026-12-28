@@ -1,0 +1,5 @@
+OK, why did I create this? First and foremost, the SIMPL+ editor hurts my eyes. There is no dark mode, and I use 4K and ultrawide monitors, something the old editor just doesn't handle well.
+
+OK, but we have plugins for VS Code, and VS Code is for the 1337 programmers! Why not use that? Because sometimes VS Code is way too much when all you want to do is write some SIMPL+ code, compile it, and get it done. The VS Code extension doesn't give me the template support I want, and the old S+ editor doesn't do well with templates anymore because it expects them to be in Program Files, and there is no way to change that folder. I want modern syntax highlighting and matching bracket colors. The list can go on for a while. Honestly, VS Code has become bloated, and I've had some weird issues with it compiling S+ that forced me to go back to the old S+ editor just to get the compiler to run.
+
+This is my answer, and it's open source. The Construct S+ editor will probably be better, but this works for me, and you can have it too.

@@ -1,0 +1,251 @@
+<Window x:Class="SPlusWorkbench.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tims S+ WorkBench" Width="1150" Height="770" MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Foreground="{DynamicResource WorkbenchText}" Background="{DynamicResource WorkbenchBackground}"
+        Closing="WindowClosing">
+  <Window.Resources>
+    <!-- Only top-level headers override the Fluent template. Its internal
+         header sizing can clip text when the outside MenuItem is shortened. -->
+    <Style x:Key="CompactMenuHeader" TargetType="{x:Type MenuItem}">
+      <Setter Property="Foreground" Value="{DynamicResource WorkbenchText}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="9,3"/>
+      <Setter Property="MinHeight" Value="24"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="{x:Type MenuItem}">
+            <Grid>
+              <Border x:Name="HeaderBorder" Background="{TemplateBinding Background}"
+                      Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
+                                  TextElement.Foreground="{TemplateBinding Foreground}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+              </Border>
+              <Popup x:Name="PART_Popup" Placement="Bottom"
+                     PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                     AllowsTransparency="True" Focusable="False"
+                     IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                <Border Background="{DynamicResource WorkbenchSurface}"
+                        BorderBrush="{DynamicResource WorkbenchBorder}" BorderThickness="1"
+                        Padding="3" SnapsToDevicePixels="True">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                CanContentScroll="False" Focusable="False">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"
+                                    KeyboardNavigation.TabNavigation="Cycle"
+                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+              </Trigger>
+              <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource WorkbenchMuted}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" Background="{DynamicResource WorkbenchBackground}" Padding="0" MinHeight="0" Foreground="{DynamicResource WorkbenchText}">
+      <MenuItem Header="_File" Style="{StaticResource CompactMenuHeader}">
+        <MenuItem Header="_New">
+          <MenuItem Header="_Blank module" InputGestureText="Ctrl+N" Click="NewClick"/>
+          <MenuItem Header="From a _template..." Click="NewFromTemplateClick"/>
+        </MenuItem>
+        <MenuItem Header="_Open..." InputGestureText="Ctrl+O" Click="OpenClick"/>
+        <Separator/>
+        <MenuItem Header="_Save" InputGestureText="Ctrl+S" Click="SaveClick"/>
+        <MenuItem Header="Save _As..." InputGestureText="Ctrl+Shift+S" Click="SaveAsClick"/>
+        <MenuItem Header="Close tab" InputGestureText="Ctrl+W" Click="CloseClick"/>
+        <Separator/>
+        <MenuItem Header="E_xit" Click="ExitClick"/>
+      </MenuItem>
+      <MenuItem Header="_Edit" Style="{StaticResource CompactMenuHeader}">
+        <MenuItem Header="_Find" InputGestureText="Ctrl+F" Click="FindClick"/>
+        <MenuItem Header="Find and _Replace..." InputGestureText="F9" Click="FindReplaceClick"/>
+        <MenuItem Header="Go to line..." InputGestureText="Ctrl+G" Click="GoToClick"/>
+        <Separator/>
+        <MenuItem Header="Add Category..." Click="AddCategoryClick"/>
+      </MenuItem>
+      <MenuItem Header="_Build" Style="{StaticResource CompactMenuHeader}">
+        <MenuItem Header="_Build" InputGestureText="F12" Click="BuildClick"/>
+        <MenuItem Header="_Rebuild" InputGestureText="Ctrl+F12" Click="RebuildClick"/>
+      </MenuItem>
+      <MenuItem x:Name="ToolsMenu" Header="_Tools" Style="{StaticResource CompactMenuHeader}" SubmenuOpened="ToolsMenuOpened">
+        <MenuItem Header="Crestron installation..." Click="SettingsClick"/>
+        <MenuItem Header="Open diagnostic log" Click="DiagnosticsClick"/>
+        <Separator/>
+        <MenuItem x:Name="ApiFilesMenu" Header="SIMPL# Library APIs" IsEnabled="False"/>
+      </MenuItem>
+      <MenuItem Header="_Preferences" Style="{StaticResource CompactMenuHeader}">
+        <MenuItem Header="Settings..." Click="PreferencesClick"/>
+        <MenuItem Header="Look and Feel..." Click="AppearanceClick"/>
+      </MenuItem>
+      <MenuItem Header="_Help" Style="{StaticResource CompactMenuHeader}">
+        <MenuItem Header="Help for current word" InputGestureText="F1" Click="HelpClick"/>
+        <MenuItem Header="SIMPL+ language reference" Click="ReferenceClick"/>
+        <Separator/>
+        <MenuItem Header="_About Tims S+ WorkBench..." Click="AboutClick"/>
+      </MenuItem>
+    </Menu>
+    <Border DockPanel.Dock="Top" Background="{DynamicResource WorkbenchToolbar}" Padding="12,8">
+      <WrapPanel>
+        <TextBlock Text="Tims S+ WorkBench" Foreground="{DynamicResource WorkbenchToolbarText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,22,0"/>
+        <StackPanel Orientation="Horizontal">
+          <Button Content="New" Margin="0,0,6,0" Padding="10,4" Click="NewClick"/>
+          <Button Content="Open" Margin="0,0,6,0" Padding="10,4" Click="OpenClick"/>
+          <Button Content="Save" Margin="0,0,6,0" Padding="10,4" Click="SaveClick"/>
+          <Border Width="1" Background="{DynamicResource WorkbenchBorder}" Margin="5,0,12,0"/>
+          <TextBlock Text="Target" Foreground="{DynamicResource WorkbenchToolbarText}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+          <ComboBox x:Name="TargetBox" Width="105" VerticalAlignment="Center" Margin="0,0,10,0">
+            <ComboBoxItem Content="4-Series" Tag="series4"/>
+            <ComboBoxItem Content="3-Series" Tag="series3"/>
+            <ComboBoxItem Content="2-Series" Tag="series2"/>
+          </ComboBox>
+          <Button x:Name="BuildButton" Content="Build" ToolTip="Build (F12)" Margin="0,0,6,0" Padding="10,4" Click="BuildClick" Foreground="{DynamicResource WorkbenchAccent}"/>
+          <Button x:Name="RebuildButton" Content="Rebuild" ToolTip="Rebuild (Ctrl+F12)" Margin="0,0,6,0" Padding="10,4" Click="RebuildClick"/>
+          <Button Content="Add Category" ToolTip="Insert a category at the current line" Margin="0,0,6,0" Padding="10,4" Click="AddCategoryClick"/>
+          <Button Content="F1 Help" Margin="0,0,6,0" Padding="10,4" Click="HelpClick"/>
+        </StackPanel>
+      </WrapPanel>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource WorkbenchToolbar}" Padding="10,5">
+      <DockPanel>
+        <TextBlock x:Name="PositionText" DockPanel.Dock="Right" Foreground="{DynamicResource WorkbenchToolbarText}" Text="Ln 1, Col 1"/>
+        <TextBlock x:Name="StatusText" Foreground="{DynamicResource WorkbenchToolbarText}" Text="Ready" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+    <Grid x:Name="EditorLayout" Margin="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" MinHeight="150"/>
+        <RowDefinition x:Name="OutputSplitterRow" Height="6"/>
+        <RowDefinition x:Name="OutputRow" Height="165" MinHeight="75"/>
+      </Grid.RowDefinitions>
+      <Grid x:Name="DocumentLayout" SizeChanged="DocumentLayoutSizeChanged">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MinWidth="280"/>
+          <ColumnDefinition x:Name="ApiSplitterColumn" Width="0"/>
+          <ColumnDefinition x:Name="ApiPanelColumn" Width="0"/>
+          <ColumnDefinition x:Name="ApiTabColumn" Width="0"/>
+        </Grid.ColumnDefinitions>
+        <TabControl x:Name="Documents" SelectionChanged="DocumentSelectionChanged" Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}"/>
+        <GridSplitter x:Name="ApiSplitter" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="True"
+                      Background="{DynamicResource WorkbenchBorder}" Visibility="Collapsed"
+                      DragCompleted="ApiSplitterDragCompleted"/>
+        <Border x:Name="ApiPanel" Grid.Column="2" Visibility="Collapsed"
+                Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}" BorderThickness="1">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Background="{DynamicResource WorkbenchRaised}" Padding="5,3">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                  <Button Content="Undock" Click="UndockApisClick" Padding="6,0" Margin="0,0,3,0" ToolTip="Open APIs in separate windows"/>
+                  <Button Content="Close" Click="CloseDockedApiClick" Padding="6,0" ToolTip="Close selected API"/>
+                </StackPanel>
+                <TextBlock Text="SIMPL# APIs" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </Border>
+            <Grid>
+              <TextBlock x:Name="ApiEmptyText" Text="Open a library API from Tools or the editor context menu."
+                         Foreground="{DynamicResource WorkbenchMuted}" TextWrapping="Wrap" Margin="14"
+                         VerticalAlignment="Center" HorizontalAlignment="Center" TextAlignment="Center"/>
+              <TabControl x:Name="ApiTabs" Visibility="Collapsed"
+                          Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}"/>
+            </Grid>
+          </DockPanel>
+        </Border>
+        <Border x:Name="ApiTabStrip" Grid.Column="3" Visibility="Collapsed"
+                Background="{DynamicResource WorkbenchRaised}" BorderBrush="{DynamicResource WorkbenchBorder}" BorderThickness="1">
+          <Button x:Name="ApiToggle" Click="ToggleApiPanelClick" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                  Padding="4,10" Margin="1" ToolTip="Expand or collapse SIMPL# APIs">
+            <TextBlock x:Name="ApiToggleText" Text="SIMPL# APIs" FontWeight="SemiBold">
+              <TextBlock.LayoutTransform><RotateTransform Angle="90"/></TextBlock.LayoutTransform>
+            </TextBlock>
+          </Button>
+        </Border>
+      </Grid>
+      <GridSplitter x:Name="OutputSplitter" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{DynamicResource WorkbenchBorder}" ShowsPreview="True"/>
+      <Border Grid.Row="2" Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}" BorderThickness="1">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Background="{DynamicResource WorkbenchRaised}" Padding="8,4">
+            <DockPanel LastChildFill="True">
+              <Button x:Name="ClearOutputButton" DockPanel.Dock="Right" Content="Clear" Padding="7,0" MinHeight="22" Margin="0" Click="ClearOutputClick"/>
+              <ProgressBar x:Name="BuildProgress" DockPanel.Dock="Right" Width="100" Height="6"
+                           MinHeight="0" Margin="8,0,12,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource WorkbenchAccent}" Visibility="Collapsed"
+                           IsIndeterminate="False" ToolTip="Compiler running"/>
+              <Button x:Name="OutputToggle" DockPanel.Dock="Left" Click="ToggleOutputClick" Padding="8,2"
+                      MinHeight="22" Margin="0,0,12,0" ToolTip="Show or hide build output">
+                <StackPanel Orientation="Horizontal">
+                  <Path x:Name="OutputChevron" Data="M 0,0 L 4,4 L 8,0" Stroke="{DynamicResource WorkbenchText}"
+                        StrokeThickness="1.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <TextBlock Text="Build Output" FontWeight="SemiBold"/>
+                </StackPanel>
+              </Button>
+              <TextBlock x:Name="OutputSummary" Text="Ready" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" Foreground="{DynamicResource WorkbenchText}"/>
+            </DockPanel>
+          </Border>
+          <ListBox x:Name="OutputList" FontFamily="Consolas" FontSize="12" BorderThickness="0"
+                   Background="{DynamicResource WorkbenchSurface}" Foreground="{DynamicResource WorkbenchText}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" MouseDoubleClick="OutputDoubleClick">
+            <ListBox.ItemContainerStyle>
+              <!-- Override Fluent's tall default list item template for a log-style display. -->
+              <Style TargetType="ListBoxItem">
+                <Setter Property="MinHeight" Value="0"/>
+                <Setter Property="Padding" Value="5,1"/>
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="Foreground" Value="{DynamicResource WorkbenchText}"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                      <Border x:Name="LogRow" Background="{TemplateBinding Background}"
+                              Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="LogRow" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                          <Setter TargetName="LogRow" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+                          <Setter TargetName="LogRow" Property="BorderBrush" Value="{DynamicResource WorkbenchAccent}"/>
+                          <Setter TargetName="LogRow" Property="BorderThickness" Value="2,0,0,0"/>
+                          <Setter TargetName="LogRow" Property="Padding" Value="3,1,5,1"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                          <Setter TargetName="LogRow" Property="Background" Value="{DynamicResource WorkbenchRaised}"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </ListBox.ItemContainerStyle>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>

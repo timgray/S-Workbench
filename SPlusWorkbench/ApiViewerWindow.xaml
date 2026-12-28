@@ -1,0 +1,8 @@
+<Window x:Class="SPlusWorkbench.ApiViewerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SIMPL# Library API" Width="830" Height="620" MinWidth="420" MinHeight="260"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WorkbenchBackground}" Foreground="{DynamicResource WorkbenchText}">
+  <ContentControl x:Name="ViewerHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+</Window>

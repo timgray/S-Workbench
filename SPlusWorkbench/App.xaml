@@ -1,0 +1,16 @@
+<Application x:Class="SPlusWorkbench.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <SolidColorBrush x:Key="WorkbenchBackground" Color="#F2F4F7"/>
+    <SolidColorBrush x:Key="WorkbenchSurface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="WorkbenchRaised" Color="#E5EBF1"/>
+    <SolidColorBrush x:Key="WorkbenchBorder" Color="#C6D0DA"/>
+    <SolidColorBrush x:Key="WorkbenchText" Color="#243649"/>
+    <SolidColorBrush x:Key="WorkbenchMuted" Color="#566474"/>
+    <SolidColorBrush x:Key="WorkbenchToolbar" Color="#DDE7F1"/>
+    <SolidColorBrush x:Key="WorkbenchToolbarText" Color="#243649"/>
+    <SolidColorBrush x:Key="WorkbenchAccent" Color="#185F93"/>
+  </Application.Resources>
+</Application>

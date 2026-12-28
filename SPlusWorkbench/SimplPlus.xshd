@@ -1,0 +1,342 @@
+<SyntaxDefinition name="SIMPL+" extensions=".usp;.usl" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#438451"/>
+  <Color name="HelpText" foreground="#696D73"/>
+  <Color name="String" foreground="#A34C21"/>
+  <Color name="Keyword" foreground="#164EA4" fontWeight="bold"/>
+  <Color name="Directive" foreground="#7745A4"/>
+  <Color name="Number" foreground="#9C5B14"/>
+  <Color name="Function" foreground="#106B74"/>
+  <RuleSet ignoreCase="true">
+    <!-- Module help is plain text, not executable SIMPL+ code. -->
+    <Span color="HelpText" begin="^[ \t]*\#HELP_BEGIN(?=\s|$)" end="^[ \t]*\#HELP_END(?=\s|$)[^\r\n]*" multiline="true"/>
+    <Span color="Comment" begin="//"/>
+    <Span color="Comment" begin="/\*" end="\*/" multiline="true"/>
+    <Span color="String" begin="&quot;" end="&quot;">
+      <RuleSet><Rule>\\.</Rule></RuleSet>
+    </Span>
+    <Rule color="Directive">\#[A-Za-z_][A-Za-z_0-9]*</Rule>
+    <Keywords color="Keyword">
+      <!-- Data types and storage -->
+      <Word>INTEGER</Word>
+      <Word>SIGNED_INTEGER</Word>
+      <Word>LONG_INTEGER</Word>
+      <Word>SIGNED_LONG_INTEGER</Word>
+      <Word>STRING</Word>
+      <Word>STRUCTURE</Word>
+      <Word>DYNAMIC</Word>
+      <Word>VOLATILE</Word>
+      <Word>NONVOLATILE</Word>
+      <!-- Signal declarations -->
+      <Word>DIGITAL_INPUT</Word>
+      <Word>DIGITAL_OUTPUT</Word>
+      <Word>ANALOG_INPUT</Word>
+      <Word>ANALOG_OUTPUT</Word>
+      <Word>STRING_INPUT</Word>
+      <Word>STRING_OUTPUT</Word>
+      <Word>BUFFER_INPUT</Word>
+      <!-- Parameter declarations and unused signals -->
+      <Word>INTEGER_PARAMETER</Word>
+      <Word>SIGNED_INTEGER_PARAMETER</Word>
+      <Word>LONG_INTEGER_PARAMETER</Word>
+      <Word>SIGNED_LONG_INTEGER_PARAMETER</Word>
+      <Word>STRING_PARAMETER</Word>
+      <Word>_SKIP_</Word>
+      <!-- Functions and argument passing -->
+      <Word>FUNCTION</Word>
+      <Word>STRING_FUNCTION</Word>
+      <Word>INTEGER_FUNCTION</Word>
+      <Word>LONG_INTEGER_FUNCTION</Word>
+      <Word>SIGNED_INTEGER_FUNCTION</Word>
+      <Word>SIGNED_LONG_INTEGER_FUNCTION</Word>
+      <Word>BYREF</Word>
+      <Word>BYVAL</Word>
+      <Word>READONLYBYREF</Word>
+      <Word>RETURN</Word>
+      <!-- Flow control and events -->
+      <Word>IF</Word>
+      <Word>ELSE</Word>
+      <Word>FOR</Word>
+      <Word>TO</Word>
+      <Word>STEP</Word>
+      <Word>WHILE</Word>
+      <Word>DO</Word>
+      <Word>UNTIL</Word>
+      <Word>SWITCH</Word>
+      <Word>CSWITCH</Word>
+      <Word>CASE</Word>
+      <Word>DEFAULT</Word>
+      <Word>BREAK</Word>
+      <Word>CONTINUE</Word>
+      <Word>TRY</Word>
+      <Word>CATCH</Word>
+      <Word>PUSH</Word>
+      <Word>RELEASE</Word>
+      <Word>CHANGE</Word>
+      <Word>EVENT</Word>
+      <Word>WAIT</Word>
+      <Word>THREADSAFE</Word>
+      <!-- Socket declarations and events -->
+      <Word>TCP_CLIENT</Word>
+      <Word>TCP_SERVER</Word>
+      <Word>UDP_SOCKET</Word>
+      <Word>SOCKETCONNECT</Word>
+      <Word>SOCKETDISCONNECT</Word>
+      <Word>SOCKETRECEIVE</Word>
+      <Word>SOCKETSTATUS</Word>
+      <!-- Built-in types and encoding constants -->
+      <Word>CEVENT</Word>
+      <Word>CMUTEX</Word>
+      <Word>FILE_INFO</Word>
+      <Word>RAMP_INFO</Word>
+      <Word>GATHEREVENTARGS</Word>
+      <Word>GATHEREVENTHANDLER</Word>
+      <Word>ASCII</Word>
+      <Word>UTF16</Word>
+      <Word>INHERIT</Word>
+      <!-- CEN-OEM identifiers -->
+      <Word>_OEM_BREAK</Word>
+      <Word>_OEM_CD</Word>
+      <Word>_OEM_CTS</Word>
+      <Word>_OEM_DTR</Word>
+      <Word>_OEM_LONG_BREAK</Word>
+      <Word>_OEM_MAX_STRING</Word>
+      <Word>_OEM_PACING</Word>
+      <Word>_OEM_RTS</Word>
+      <Word>_OEM_STR_IN</Word>
+      <Word>_OEM_STR_OUT</Word>
+      <Word>_ANALOG_INPUT_JOIN</Word>
+      <Word>_ANALOG_OUTPUT_JOIN</Word>
+      <Word>_DIGITAL_INPUT_JOIN</Word>
+      <Word>_DIGITAL_OUTPUT_JOIN</Word>
+      <Word>_STRING_INPUT_JOIN</Word>
+      <Word>_STRING_OUTPUT_JOIN</Word>
+    </Keywords>
+    <Keywords color="Function">
+      <!-- Entry point and arrays -->
+      <Word>MAIN</Word>
+      <Word>GETLASTMODIFIEDARRAYINDEX</Word>
+      <Word>GETNUMARRAYCOLS</Word>
+      <Word>GETNUMARRAYROWS</Word>
+      <Word>GETNUMSTRUCTUREARRAYCOLS</Word>
+      <Word>RESIZEARRAY</Word>
+      <Word>RESIZESTRUCTUREARRAY</Word>
+      <Word>SETARRAY</Word>
+      <!-- Bits and bytes -->
+      <Word>BIT</Word>
+      <Word>BYTE</Word>
+      <Word>HIGH</Word>
+      <Word>HIGHWORD</Word>
+      <Word>LOW</Word>
+      <Word>LOWERCHAR</Word>
+      <Word>LOWWORD</Word>
+      <Word>ROTATELEFT</Word>
+      <Word>ROTATELEFTLONG</Word>
+      <Word>ROTATERIGHT</Word>
+      <Word>ROTATERIGHTLONG</Word>
+      <Word>SETBYTE</Word>
+      <Word>UPPERCHAR</Word>
+      <!-- Data conversion -->
+      <Word>ATOI</Word>
+      <Word>ATOL</Word>
+      <Word>CHR</Word>
+      <Word>HEXTOI</Word>
+      <Word>HEXTOL</Word>
+      <Word>HEXTOSI</Word>
+      <Word>HEXTOSL</Word>
+      <Word>ITOA</Word>
+      <Word>ITOHEX</Word>
+      <Word>LTOA</Word>
+      <Word>LTOHEX</Word>
+      <!-- Strings -->
+      <Word>MAKESTRING</Word>
+      <Word>PRINT</Word>
+      <Word>TRACE</Word>
+      <Word>CLEARBUFFER</Word>
+      <Word>COMPARESTRINGS</Word>
+      <Word>COMPARESTRINGSNOCASE</Word>
+      <Word>FIND</Word>
+      <Word>FINDNOCASE</Word>
+      <Word>GATHER</Word>
+      <Word>GATHERASYNC</Word>
+      <Word>GATHERASYNCBYLENGTH</Word>
+      <Word>GATHERBYLENGTH</Word>
+      <Word>GATHERBYLENGTHWITHDEST</Word>
+      <Word>GETC</Word>
+      <Word>LEFT</Word>
+      <Word>LEN</Word>
+      <Word>LOWER</Word>
+      <Word>MID</Word>
+      <Word>REARMGATHERASYNC</Word>
+      <Word>REMOVE</Word>
+      <Word>REMOVEBYLENGTH</Word>
+      <Word>REMOVEGATHERASYNC</Word>
+      <Word>RESIZESTRING</Word>
+      <Word>REVERSEFIND</Word>
+      <Word>REVERSEFINDNOCASE</Word>
+      <Word>RIGHT</Word>
+      <Word>SETSTRING</Word>
+      <Word>UPPER</Word>
+      <!-- Socket functions -->
+      <Word>SOCKETCONNECTCLIENT</Word>
+      <Word>SOCKETDISCONNECTCLIENT</Word>
+      <Word>SOCKETGETADDRESSASREQUESTED</Word>
+      <Word>SOCKETGETPORTNUMBER</Word>
+      <Word>SOCKETGETREMOTEIPADDRESS</Word>
+      <Word>SOCKETGETSENDERIPADDRESS</Word>
+      <Word>SOCKETGETSTATUS</Word>
+      <Word>SOCKETISBROADCAST</Word>
+      <Word>SOCKETISMULTICAST</Word>
+      <Word>SOCKETSEND</Word>
+      <Word>SOCKETSERVERSTARTLISTEN</Word>
+      <Word>SOCKETSERVERSTOPLISTEN</Word>
+      <Word>SOCKETUDP_DISABLE</Word>
+      <Word>SOCKETUDP_ENABLE</Word>
+      <!-- Email, encoding and exceptions -->
+      <Word>SENDMAIL</Word>
+      <Word>SENDMAILADVANCE</Word>
+      <Word>SENDMAILWITHATTACHMENTS</Word>
+      <Word>GETENCODING</Word>
+      <Word>SETENCODING</Word>
+      <Word>TOASCII</Word>
+      <Word>TOUTF16</Word>
+      <Word>GETEXCEPTIONCODE</Word>
+      <Word>GETEXCEPTIONMESSAGE</Word>
+      <!-- File and directory operations -->
+      <Word>CHECKFORDISK</Word>
+      <Word>CHECKFORNVRAMDISK</Word>
+      <Word>ENDOFFILEOPERATIONS</Word>
+      <Word>FILEBOF</Word>
+      <Word>FILECLOSE</Word>
+      <Word>FILEDELETE</Word>
+      <Word>FILEDELETESHARED</Word>
+      <Word>FILEEOF</Word>
+      <Word>FILELENGTH</Word>
+      <Word>FILEOPEN</Word>
+      <Word>FILEOPENSHARED</Word>
+      <Word>FILEREAD</Word>
+      <Word>FILESEEK</Word>
+      <Word>FILEWRITE</Word>
+      <Word>FINDCLOSE</Word>
+      <Word>FINDFIRST</Word>
+      <Word>FINDFIRSTSHARED</Word>
+      <Word>FINDNEXT</Word>
+      <Word>GETCURRENTDIRECTORY</Word>
+      <Word>ISDIRECTORY</Word>
+      <Word>ISHIDDEN</Word>
+      <Word>ISNULL</Word>
+      <Word>ISREADONLY</Word>
+      <Word>ISSYSTEM</Word>
+      <Word>ISVOLUME</Word>
+      <Word>MAKEDIRECTORY</Word>
+      <Word>MAKEDIRECTORYSHARED</Word>
+      <Word>READSTRUCTURE</Word>
+      <Word>READINTEGER</Word>
+      <Word>READINTEGERARRAY</Word>
+      <Word>READLONGINTEGER</Word>
+      <Word>READLONGINTEGERARRAY</Word>
+      <Word>READSIGNEDINTEGER</Word>
+      <Word>READSIGNEDINTEGERARRAY</Word>
+      <Word>READSIGNEDLONGINTEGER</Word>
+      <Word>READSIGNEDLONGINTEGERARRAY</Word>
+      <Word>READSTRING</Word>
+      <Word>READSTRINGARRAY</Word>
+      <Word>REMOVEDIRECTORY</Word>
+      <Word>REMOVEDIRECTORYSHARED</Word>
+      <Word>SETCURRENTDIRECTORY</Word>
+      <Word>STARTFILEOPERATIONS</Word>
+      <Word>WAITFORNEWDISK</Word>
+      <Word>WRITEINTEGER</Word>
+      <Word>WRITEINTEGERARRAY</Word>
+      <Word>WRITELONGINTEGER</Word>
+      <Word>WRITELONGINTEGERARRAY</Word>
+      <Word>WRITESIGNEDINTEGER</Word>
+      <Word>WRITESIGNEDINTEGERARRAY</Word>
+      <Word>WRITESIGNEDLONGINTEGER</Word>
+      <Word>WRITESIGNEDLONGINTEGERARRAY</Word>
+      <Word>WRITESTRING</Word>
+      <Word>WRITESTRINGARRAY</Word>
+      <Word>WRITESTRUCTURE</Word>
+      <!-- Mathematics and ramping -->
+      <Word>ABS</Word>
+      <Word>MAX</Word>
+      <Word>MIN</Word>
+      <Word>MULDIV</Word>
+      <Word>SMAX</Word>
+      <Word>SMIN</Word>
+      <Word>COMPARERAMPSBYATTRIBUTE</Word>
+      <Word>COMPARERAMPSBYID</Word>
+      <Word>CREATERAMP</Word>
+      <Word>GETRAMPINFO</Word>
+      <Word>INITIALIZERAMPINFO</Word>
+      <Word>INITIALIZERAMPINFOARRAY</Word>
+      <Word>ISRAMPING</Word>
+      <Word>STOPRAMP</Word>
+      <Word>RANDOM</Word>
+      <Word>RND</Word>
+      <Word>SEED</Word>
+      <!-- System control and timed waits -->
+      <Word>DELAY</Word>
+      <Word>PROCESSLOGIC</Word>
+      <Word>PULSE</Word>
+      <Word>TERMINATEEVENT</Word>
+      <Word>WAITFORINITIALIZATIONCOMPLETE</Word>
+      <Word>CANCELALLWAIT</Word>
+      <Word>CANCELWAIT</Word>
+      <Word>PAUSEALLWAIT</Word>
+      <Word>PAUSEWAIT</Word>
+      <Word>RESUMEALLWAIT</Word>
+      <Word>RESUMEWAIT</Word>
+      <Word>RETIMEWAIT</Word>
+      <!-- System interfacing -->
+      <Word>GENERATEUSERERROR</Word>
+      <Word>GENERATEUSERNOTICE</Word>
+      <Word>GENERATEUSERWARNING</Word>
+      <Word>GETCIPDEV</Word>
+      <Word>GETCRESNETDEV</Word>
+      <Word>GETMODELNUMBER</Word>
+      <Word>GETPROGRAMNUMBER</Word>
+      <Word>GETSERIES</Word>
+      <Word>GETSLOTDEV</Word>
+      <Word>GETSYMBOLINSTANCENAME</Word>
+      <Word>GETSYMBOLREFERENCENAME</Word>
+      <Word>ISSIGNALDEFINED</Word>
+      <Word>MAKEPROGRAMFILENAME</Word>
+      <Word>SENDCRESNETPACKET</Word>
+      <Word>SENDPACKETTOCPU</Word>
+      <Word>SETCIPDEV</Word>
+      <Word>SETCRESNETDEV</Word>
+      <Word>SETSLOTDEV</Word>
+      <!-- Time and date -->
+      <Word>DATE</Word>
+      <Word>DAY</Word>
+      <Word>FILEDATE</Word>
+      <Word>FILEDAY</Word>
+      <Word>FILEGETDATENUM</Word>
+      <Word>FILEGETDAYOFWEEKNUM</Word>
+      <Word>FILEGETHOURNUM</Word>
+      <Word>FILEGETMINUTESNUM</Word>
+      <Word>FILEGETMONTHNUM</Word>
+      <Word>FILEGETSECONDSNUM</Word>
+      <Word>FILEGETYEARNUM</Word>
+      <Word>FILEMONTH</Word>
+      <Word>FILETIME</Word>
+      <Word>GETDATENUM</Word>
+      <Word>GETDAYOFWEEKNUM</Word>
+      <Word>GETDST</Word>
+      <Word>GETGMTOFFSET</Word>
+      <Word>GETHOURNUM</Word>
+      <Word>GETHSECONDS</Word>
+      <Word>GETMINUTESNUM</Word>
+      <Word>GETMONTHNUM</Word>
+      <Word>GETSECONDSNUM</Word>
+      <Word>GETTICKS</Word>
+      <Word>GETYEARNUM</Word>
+      <Word>MONTH</Word>
+      <Word>SETCLOCK</Word>
+      <Word>SETDATE</Word>
+      <Word>SETGMTOFFSET</Word>
+      <Word>TIME</Word>
+    </Keywords>
+    <Rule color="Number">\b(?:0x[0-9a-f]+|[0-9]+)\b</Rule>
+  </RuleSet>
+</SyntaxDefinition>

@@ -1,0 +1,39 @@
+<Window x:Class="SPlusWorkbench.TemplateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New from template" Width="730" Height="480" MinWidth="480" MinHeight="330"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WorkbenchBackground}" Foreground="{DynamicResource WorkbenchText}">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <TextBlock Text="Choose a SIMPL+ template" FontWeight="SemiBold" Margin="0,0,0,5"/>
+      <TextBlock x:Name="FolderText" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource WorkbenchMuted}"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <TextBlock x:Name="TemplateStatus" TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,8"/>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+          <Button Content="Open folder" Click="OpenFolderClick" Margin="0,0,6,0"/>
+          <Button Content="Refresh" Click="RefreshClick"/>
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+          <Button x:Name="CreateButton" Content="Create" Click="CreateClick" IsDefault="True" MinWidth="82" Margin="0,0,8,0"/>
+          <Button Content="Cancel" IsCancel="True" MinWidth="82"/>
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="220" MinWidth="120"/>
+        <ColumnDefinition Width="6"/>
+        <ColumnDefinition Width="*" MinWidth="160"/>
+      </Grid.ColumnDefinitions>
+      <ListBox x:Name="Templates" DisplayMemberPath="Name" SelectionChanged="TemplateSelected"
+               Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}"/>
+      <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{DynamicResource WorkbenchBorder}"/>
+      <Border Grid.Column="2" BorderThickness="1" BorderBrush="{DynamicResource WorkbenchBorder}">
+        <ContentControl x:Name="PreviewHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>
