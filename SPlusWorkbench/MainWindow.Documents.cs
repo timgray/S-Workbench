@@ -319,6 +319,7 @@ public partial class MainWindow
         Window dialog = new Window
         {
             Owner = this, Title = "Go to line", Width = 300, SizeToContent = SizeToContent.Height,
+            Icon = Icon,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ResizeMode = ResizeMode.NoResize
         };

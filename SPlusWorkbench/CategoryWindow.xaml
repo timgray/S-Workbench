@@ -1,6 +1,7 @@
 <Window x:Class="SPlusWorkbench.CategoryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="pack://application:,,,/Assets/splus_workbench.ico"
         Title="Add Category" Width="480" Height="590" MinWidth="400" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource WorkbenchBackground}" Foreground="{DynamicResource WorkbenchText}">
