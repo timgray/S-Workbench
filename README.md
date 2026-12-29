@@ -12,15 +12,17 @@ OK, but we have plugins for VS Code, and VS Code is for the 1337 programmers! Wh
 
 So, this is my answer, and it's open source. The Construct S+ editor will probably be better, but this works for me, and you can have it too.
 
-Oh and yes I did leverage AI.  I am a control systems and embedded programmer NOT a desktop application programmer.  I dont have a clue how to write WPF or Avalonia interfaces and do not have time to figure out how to.  so I leveraged Claude to help me with that.   I checked the code, I understand what it wrote, and from reading what it created for the UI I am going to explore writing that stuff myself more at my own pace.
+Oh and yes I did leverage AI.  I am a control systems and embedded programmer, NOT a desktop application programmer.  I dont have a clue how to write WPF or Avalonia interfaces and do not have time to figure out how to during my vacation.  so I leveraged Claude to help me with that.   I checked the code, I understand what it wrote, and from reading what it created for the UI I am going to explore writing that stuff myself more at my own pace.  This is what AI should be used for with programmers.  Make it a force multiplier for yourself.  
 
 Oh and most people will probably use the new Construct Simpl Plus Editor when it comes out.  Cool for them, I know it will be great,  I still want this because I want to code my own way and this fits my style better.
 
-## Features
+Yes this is windows only. Sorry but Crestron has not made a S+cross compiler that works on OSX or linux yet.
+
+
 
 ### The editor
 
-- Open multiple SIMPL+ modules (.usp) and libraries (.usl) in separate tabs. Thank god Tabbed editor not a pile of windows.
+- Open multiple SIMPL+ modules (.usp) and libraries (.usl) in separate tabs. 
 - SIMPL+ syntax highlighting for keywords, data types, compiler directives, built-in functions, strings and comments.
 - Highlight user-defined function names and event handler identifiers wherever they are used in the current source file.
 - Treat everything between `#HELP_BEGIN` and `#HELP_END` as help text, not source code.
