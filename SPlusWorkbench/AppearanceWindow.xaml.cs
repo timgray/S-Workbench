@@ -92,8 +92,7 @@ public partial class AppearanceWindow : Window
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Appearance preview", ex);
-            Hint.Text = "The preview could not be displayed. Try the default colors.";
+            Hint.Text = "The preview could not be displayed: " + ex.Message + ". Try the default colors.";
         }
     }
 
@@ -128,7 +127,6 @@ public partial class AppearanceWindow : Window
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Visual Studio theme import", ex);
             Hint.Text = ex.Message;
         }
     }

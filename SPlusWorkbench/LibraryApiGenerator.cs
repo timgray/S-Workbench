@@ -125,7 +125,6 @@ internal static class LibraryApiGenerator
                 }
                 catch (Exception ex)
                 {
-                    CrashLog.Error("Generate API for " + name, ex);
                     output("API warning: " + name + ": " + ex.Message);
                     success = false;
                 }
@@ -136,11 +135,11 @@ internal static class LibraryApiGenerator
                         try { Directory.Delete(temp, true); }
                         catch (IOException ex)
                         {
-                            CrashLog.Error("Removing temporary API files", ex);
+                            output("API warning: Could not remove temporary files: " + ex.Message);
                         }
                         catch (UnauthorizedAccessException ex)
                         {
-                            CrashLog.Error("Removing temporary API files", ex);
+                            output("API warning: Could not remove temporary files: " + ex.Message);
                         }
                     }
                 }

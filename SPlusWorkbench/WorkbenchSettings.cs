@@ -53,18 +53,17 @@ public sealed class WorkbenchSettings
                 settings = JsonSerializer.Deserialize<WorkbenchSettings>(
                     File.ReadAllText(SettingsFile)) ?? settings;
         }
-        catch (IOException ex)
+        catch (IOException)
         {
-            CrashLog.Error("Reading settings, using defaults", ex);
+            // Use defaults if the settings file cannot be read.
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
-            CrashLog.Error("Accessing settings, using defaults", ex);
+            // The editor can still run without access to saved settings.
         }
-        catch (JsonException ex)
+        catch (JsonException)
         {
             // A bad settings file should not prevent the editor from starting.
-            CrashLog.Error("Invalid settings JSON, using defaults", ex);
         }
 
         settings.Appearance ??= new AppearanceSettings();

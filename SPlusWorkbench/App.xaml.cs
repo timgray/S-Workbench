@@ -1,7 +1,5 @@
 using System;
 using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace SPlusWorkbench;
@@ -16,7 +14,6 @@ public partial class App : Application
     {
         base.OnStartup(e);
         DispatcherUnhandledException += UnhandledUiException;
-        AppDomain.CurrentDomain.UnhandledException += UnhandledProcessException;
 
         if (e.Args.Length > 0 && e.Args[0] == "--help-host")
         {
@@ -36,30 +33,14 @@ public partial class App : Application
             return;
         }
 
-        bool safeMode = false;
-        foreach (string argument in e.Args)
-        {
-            if (argument.Equals("--safe-mode", StringComparison.OrdinalIgnoreCase))
-            {
-                safeMode = true;
-                break;
-            }
-        }
-
-        CrashLog.Start(safeMode);
-        if (safeMode)
-            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
-
         try
         {
-            MainWindow window = new MainWindow(e.Args, safeMode);
+            MainWindow window = new MainWindow(e.Args);
             MainWindow = window;
             window.Show();
-            CrashLog.Write("Main window shown.");
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Application startup", ex);
             ShowFatalError(ex);
             Shutdown(-1);
         }
@@ -67,19 +48,10 @@ public partial class App : Application
 
     private void UnhandledUiException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        CrashLog.Error("Unhandled WPF exception", e.Exception);
         e.Handled = true;
         if (!isHelpHost)
             ShowFatalError(e.Exception);
         Shutdown(-1);
-    }
-
-    private static void UnhandledProcessException(object sender, UnhandledExceptionEventArgs e)
-    {
-        if (e.ExceptionObject is Exception ex)
-            CrashLog.Error("Unhandled process exception", ex);
-        else
-            CrashLog.Write("Unhandled process error: " + e.ExceptionObject);
     }
 
     private static void ShowFatalError(Exception ex)
@@ -87,12 +59,13 @@ public partial class App : Application
         try
         {
             MessageBox.Show("Tims S+ WorkBench encountered an unexpected error.\n\n" +
-                ex.Message + "\n\nDiagnostic log:\n" + CrashLog.FilePath,
+                ex.Message,
                 "Tims S+ WorkBench", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-        catch (Exception displayError)
+        catch
         {
-            CrashLog.Error("Unable to display fatal error", displayError);
+            // The application is shutting down. Do not raise another fatal error
+            // if Windows cannot display the message.
         }
     }
 }

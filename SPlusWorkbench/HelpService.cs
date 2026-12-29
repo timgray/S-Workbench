@@ -47,7 +47,6 @@ internal static class HelpService
     {
         // This entire method runs on a worker thread. No file I/O or process launch
         // takes place on the editor's UI thread.
-        CrashLog.Write("Help requested: " + (keyword.Length == 0 ? "(reference)" : keyword));
         if (string.IsNullOrWhiteSpace(helpPath) || !File.Exists(helpPath))
             return "Configure the SIMPL+ reference file under Tools > Crestron installation.";
 
@@ -101,8 +100,6 @@ internal static class HelpService
             byte[] message = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(request) + "\n");
             using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
             client.WriteAsync(message.AsMemory(), timeout.Token).AsTask().GetAwaiter().GetResult();
-            CrashLog.Write("Help request sent to host PID " + helpHost.Id + ": " +
-                BuildViewerArgument(request.HelpPath, request.Topic));
         }
     }
 
@@ -136,7 +133,6 @@ internal static class HelpService
         Process process = Process.Start(start) ??
             throw new InvalidOperationException("Could not start the independent help host.");
 
-        CrashLog.Write("Started persistent help host PID " + process.Id);
         return process;
     }
 

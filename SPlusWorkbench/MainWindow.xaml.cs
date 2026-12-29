@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,7 +18,6 @@ public partial class MainWindow : Window
     // Shared application state and the open document list.
     private readonly WorkbenchSettings settings;
     private IHighlightingDefinition? syntax;
-    private readonly bool safeMode;
     private readonly List<DocumentTab> openDocuments = new List<DocumentTab>();
     // The two API display modes keep their own views.
     private readonly Dictionary<string, ApiViewerWindow> apiViewers =
@@ -56,9 +54,8 @@ public partial class MainWindow : Window
     /// <summary>
     /// Starts the editor, restores settings, and opens files passed on the command line.
     /// </summary>
-    public MainWindow(string[] arguments, bool safeMode)
+    public MainWindow(string[] arguments)
     {
-        this.safeMode = safeMode;
         settings = WorkbenchSettings.Load();
         AppearanceTheme.ApplyApplication(settings.Appearance);
         InitializeComponent();
@@ -73,17 +70,13 @@ public partial class MainWindow : Window
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Help, HelpCommandExecuted, HelpCommandCanExecute));
         InputBindings.Add(new KeyBinding(ApplicationCommands.Help, Key.F1, ModifierKeys.None));
 
-        if (!safeMode)
+        try
         {
-            try
-            {
-                syntax = AppearanceTheme.CreateHighlighting(settings.Appearance.GetPalette());
-                CrashLog.Write("Syntax definition loaded.");
-            }
-            catch (Exception ex)
-            {
-                CrashLog.Error("Syntax definition load failed; using plain text", ex);
-            }
+            syntax = AppearanceTheme.CreateHighlighting(settings.Appearance.GetPalette());
+        }
+        catch (Exception ex)
+        {
+            ShowError("Could not load syntax highlighting. Using plain text", ex);
         }
 
         TargetBox.SelectedIndex = 0;
@@ -105,10 +98,8 @@ public partial class MainWindow : Window
         autoSaveTimer.Tick += AutoSaveTick;
         ConfigureAutoSave();
 
-        StatusText.Text = safeMode
-            ? "Diagnostic safe mode: plain text and software rendering."
-            : File.Exists(settings.CompilerPath)
-                ? "Ready" : "Configure the Crestron compiler under Tools.";
+        StatusText.Text = File.Exists(settings.CompilerPath)
+            ? "Ready" : "Configure the Crestron compiler under Tools.";
     }
 
     private void MainWindowLoaded(object sender, RoutedEventArgs e)
@@ -120,27 +111,13 @@ public partial class MainWindow : Window
 
     private void ShowError(string message, Exception ex)
     {
-        CrashLog.Error(message, ex);
-        MessageBox.Show(this, message + ":\n" + ex.Message + "\n\nLog: " + CrashLog.FilePath, "Tims S+ WorkBench",
+        MessageBox.Show(this, message + ":\n" + ex.Message, "Tims S+ WorkBench",
             MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
     private void ExitClick(object sender, RoutedEventArgs e)
     {
         Close();
-    }
-
-    private void DiagnosticsClick(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            CrashLog.Write("Diagnostic log requested.");
-            Process.Start(new ProcessStartInfo { FileName = CrashLog.FilePath, UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            ShowError("Could not open diagnostic log", ex);
-        }
     }
 
     private void WindowClosing(object? sender, CancelEventArgs e)

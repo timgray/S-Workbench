@@ -19,7 +19,6 @@ public partial class MainWindow
         private SearchPanel? search;
         public string SavedText { get; set; }
         public bool Dirty { get; set; }
-        public string AutoSaveWarning { get; set; } = "";
 
         public DocumentTab(SourceFile file, TextEditor editor, TabItem tab, TextBlock caption, string name,
             ErrorLineNumberMargin errorMargin, BracketEditing brackets)

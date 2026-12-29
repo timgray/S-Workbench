@@ -18,7 +18,7 @@ public partial class MainWindow
 {
     private bool BracketCompletionEnabled()
     {
-        return !safeMode && settings.AutoCloseBrackets;
+        return settings.AutoCloseBrackets;
     }
 
     private void NewDocument()
@@ -31,7 +31,6 @@ public partial class MainWindow
         try
         {
             string fullPath = Path.GetFullPath(path);
-            CrashLog.Write("Opening module: " + Path.GetFileName(fullPath));
             foreach (DocumentTab document in openDocuments)
             {
                 if (string.Equals(document.File.Path, fullPath, StringComparison.OrdinalIgnoreCase))
@@ -49,7 +48,6 @@ public partial class MainWindow
             }
 
             SourceFile source = SourceFile.Read(fullPath);
-            CrashLog.Write("Source read successfully. Characters: " + source.Text.Length);
             AddDocument(source, Path.GetFileName(fullPath));
             StatusText.Text = fullPath;
         }
@@ -61,9 +59,7 @@ public partial class MainWindow
 
     private void AddDocument(SourceFile file, string title, bool fromTemplate = false)
     {
-        CrashLog.Write("Preparing editor for " + title);
         TextDocument textDocument = new TextDocument(file.Text);
-        CrashLog.Write("TextDocument created. Lines: " + textDocument.LineCount);
 
         // Validate the highlights before the editor attempts to render them.
         // If an input exposes a problem with the syntax rules, the file is still editable.
@@ -75,11 +71,10 @@ public partial class MainWindow
                 using DocumentHighlighter highlighter = new DocumentHighlighter(textDocument, documentSyntax);
                 for (int line = 1; line <= textDocument.LineCount; line++)
                     highlighter.HighlightLine(line);
-                CrashLog.Write("Syntax highlighting validated.");
             }
             catch (Exception ex)
             {
-                CrashLog.Error("Highlight validation failed; using plain text", ex);
+                ShowError("Could not highlight " + title + ". Using plain text", ex);
                 documentSyntax = null;
             }
         }
@@ -96,7 +91,7 @@ public partial class MainWindow
         AppearanceTheme.ApplyEditor(editor, settings.Appearance);
         ErrorLineNumberMargin errorMargin = ErrorLineNumberMargin.Install(editor, settings.Appearance);
         BracketEditing brackets = new BracketEditing(editor, settings.Appearance,
-            BracketCompletionEnabled, !safeMode && documentSyntax != null);
+            BracketCompletionEnabled, documentSyntax != null);
         editor.Options.ConvertTabsToSpaces = true;
         editor.Options.IndentationSize = 4;
         editor.Options.EnableHyperlinks = false;
@@ -149,12 +144,9 @@ public partial class MainWindow
         openDocuments.Add(document);
         try
         {
-            CrashLog.Write("Adding editor tab.");
             Documents.Items.Add(tab);
             Documents.SelectedItem = tab;
             UpdateCaption(document);
-            CrashLog.Write("Editor tab selected.");
-            editor.Loaded += EditorLoaded;
             // Do not force editor focus while the file dialog or window is still closing.
             Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(FocusNewEditor));
         }
@@ -165,16 +157,10 @@ public partial class MainWindow
             throw;
         }
 
-        void EditorLoaded(object sender, RoutedEventArgs e)
-        {
-            CrashLog.Write("Editor loaded: " + title);
-        }
-
         void FocusNewEditor()
         {
             if (ActiveDocument == document)
                 editor.Focus();
-            CrashLog.Write("Editor layout completed: " + title);
         }
     }
 
@@ -242,7 +228,6 @@ public partial class MainWindow
             document.File.Save(path, document.Editor.Text);
             document.SavedText = document.Editor.Text;
             document.Dirty = false;
-            document.AutoSaveWarning = "";
             UpdateCaption(document);
             StatusText.Text = "Saved " + path;
             return true;
@@ -381,9 +366,8 @@ public partial class MainWindow
     {
         try
         {
-            CrashLog.Write("Opening classic Windows file dialog.");
-            // Use the classic dialog to avoid modern shell preview handlers during
-            // the initial Windows 10 integration tests.
+            // Use the classic dialog to avoid modern shell preview handlers
+            // interfering with file selection on Windows 10.
             string[] files;
             using (Forms.OpenFileDialog dialog = new Forms.OpenFileDialog
             {
@@ -396,13 +380,11 @@ public partial class MainWindow
             {
                 if (dialog.ShowDialog() != Forms.DialogResult.OK)
                 {
-                    CrashLog.Write("File dialog cancelled.");
                     return;
                 }
                 files = dialog.FileNames;
             }
 
-            CrashLog.Write("File dialog returned " + files.Length + " selection(s).");
             foreach (string file in files)
                 OpenDocument(file);
         }

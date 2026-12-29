@@ -1,0 +1,36 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "E:\\GitHub\\S-Workbench\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{F4F2F527-76CE-473B-A19C-BE0B6B9614A9}|SPlusWorkbench\\SPlusWorkbench.csproj|e:\\github\\s-workbench\\splusworkbench\\splusworkbench.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
+      "RelativeMoniker": "D:0:0:{F4F2F527-76CE-473B-A19C-BE0B6B9614A9}|SPlusWorkbench\\SPlusWorkbench.csproj|solutionrelative:splusworkbench\\splusworkbench.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "SPlusWorkbench",
+              "DocumentMoniker": "E:\\GitHub\\S-Workbench\\SPlusWorkbench\\SPlusWorkbench.csproj",
+              "RelativeDocumentMoniker": "SPlusWorkbench\\SPlusWorkbench.csproj",
+              "ToolTip": "E:\\GitHub\\S-Workbench\\SPlusWorkbench\\SPlusWorkbench.csproj",
+              "RelativeToolTip": "SPlusWorkbench\\SPlusWorkbench.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-28T20:30:11.799Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

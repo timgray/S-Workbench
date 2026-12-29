@@ -52,7 +52,6 @@ public partial class AboutWindow : Window
         catch (Exception ex)
         {
             LinkStatus.Text = "Unable to open the link: " + ex.Message;
-            CrashLog.Error("About link", ex);
         }
     }
 

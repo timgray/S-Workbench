@@ -38,8 +38,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Find SIMPL# library API files", ex);
-            StatusText.Text = "Unable to inspect the SIMPL# work folder.";
+            StatusText.Text = "Unable to inspect the SIMPL# work folder: " + ex.Message;
         }
     }
 
@@ -143,7 +142,6 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Open SIMPL# library API", ex);
             StatusText.Text = "Unable to open API: " + ex.Message;
         }
     }

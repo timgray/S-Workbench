@@ -36,8 +36,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            CrashLog.Error("External help launch failed", ex);
-            StatusText.Text = "Help could not be opened. See Tools > Open diagnostic log.";
+            StatusText.Text = "Help could not be opened: " + ex.Message;
         }
         finally
         {

@@ -91,7 +91,6 @@ public partial class MainWindow
                 }
                 catch (Exception ex)
                 {
-                    CrashLog.Error("Generate library APIs", ex);
                     apiSuccess = false;
                     AddOutput("API warning: " + ex.Message, null);
                 }
@@ -125,7 +124,6 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Run compiler", ex);
             AddOutput("Unable to run compiler: " + ex.Message, null);
             StatusText.Text = "Build failed.";
             OutputSummary.Text = "Build failed";

@@ -73,7 +73,6 @@ public partial class ApiViewerControl : UserControl
             // Preserve the last readable version if the compiler temporarily
             // removes or locks the file. Do not block the editor with a dialog.
             ViewerStatus.Text = "Unable to reload API: " + ex.Message;
-            CrashLog.Error("API viewer", ex);
         }
     }
 

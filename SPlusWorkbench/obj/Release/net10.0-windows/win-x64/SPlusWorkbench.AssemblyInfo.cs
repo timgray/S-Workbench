@@ -12,11 +12,11 @@ using System.Reflection;
 
 [assembly: System.Reflection.AssemblyCompanyAttribute("Tim Gray")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
-[assembly: System.Reflection.AssemblyFileVersionAttribute("0.3.5.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.3.5")]
+[assembly: System.Reflection.AssemblyFileVersionAttribute("0.3.6.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.3.6")]
 [assembly: System.Reflection.AssemblyProductAttribute("Tims S+ WorkBench")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Tims S+ WorkBench")]
-[assembly: System.Reflection.AssemblyVersionAttribute("0.3.5.0")]
+[assembly: System.Reflection.AssemblyVersionAttribute("0.3.6.0")]
 [assembly: System.Runtime.Versioning.TargetPlatformAttribute("Windows7.0")]
 [assembly: System.Runtime.Versioning.SupportedOSPlatformAttribute("Windows7.0")]
 

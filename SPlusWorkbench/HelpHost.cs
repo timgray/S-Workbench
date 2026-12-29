@@ -46,7 +46,6 @@ internal sealed class HelpHost
     /// </summary>
     public void Start()
     {
-        CrashLog.Write("Persistent help host started. PID: " + Environment.ProcessId);
         _ = Task.Run(ListenAsync);
         _ = Task.Run(MonitorEditorAsync);
     }
@@ -86,9 +85,9 @@ internal sealed class HelpHost
                     Display(request);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                CrashLog.Error("Help host pipe", ex);
+                // A failed request must not stop the listener.
                 await Task.Delay(250).ConfigureAwait(false);
             }
         }
@@ -101,9 +100,9 @@ internal sealed class HelpHost
             using Process parent = Process.GetProcessById(parentProcessId);
             await parent.WaitForExitAsync().ConfigureAwait(false);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            CrashLog.Error("Help host editor monitor", ex);
+            // If the owning editor is no longer accessible, exit the helper.
         }
 
         // This disposable process contains no editor documents. If the IDE exits,
@@ -163,12 +162,10 @@ internal sealed class HelpHost
             // F1 is user initiated. Ask Windows to bring the existing viewer
             // forward; do not make the window topmost or force focus.
             SetForegroundWindow(result);
-            CrashLog.Write("Help host displayed topic: " + topic +
-                "; window: " + result + "; reused: " + (previous == result));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            CrashLog.Error("Help host display", ex);
+            // Leave the helper available for the next help request.
         }
     }
 

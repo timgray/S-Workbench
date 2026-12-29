@@ -67,7 +67,6 @@ public partial class TemplateWindow : Window
         }
         catch (Exception ex)
         {
-            CrashLog.Error("List templates", ex);
             TemplateStatus.Text = "Unable to list templates: " + ex.Message;
         }
     }
@@ -98,7 +97,6 @@ public partial class TemplateWindow : Window
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Read template", ex);
             TemplateStatus.Text = "Unable to read template: " + ex.Message;
         }
     }
@@ -112,7 +110,6 @@ public partial class TemplateWindow : Window
         }
         catch (Exception ex)
         {
-            CrashLog.Error("Open template folder", ex);
             TemplateStatus.Text = "Unable to open folder: " + ex.Message;
         }
     }

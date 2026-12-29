@@ -92,7 +92,6 @@
       </MenuItem>
       <MenuItem x:Name="ToolsMenu" Header="_Tools" Style="{StaticResource CompactMenuHeader}" SubmenuOpened="ToolsMenuOpened">
         <MenuItem Header="Crestron installation..." Click="SettingsClick"/>
-        <MenuItem Header="Open diagnostic log" Click="DiagnosticsClick"/>
         <Separator/>
         <MenuItem x:Name="ApiFilesMenu" Header="SIMPL# Library APIs" IsEnabled="False"/>
       </MenuItem>

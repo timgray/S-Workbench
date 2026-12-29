@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>SPlusWorkbench</AssemblyName>
-    <Version>0.3.5</Version>
+    <Version>0.3.6</Version>
     <ApplicationIcon>Assets\splus_workbench.ico</ApplicationIcon>
     <AssemblyTitle>Tims S+ WorkBench</AssemblyTitle>
     <Product>Tims S+ WorkBench</Product>

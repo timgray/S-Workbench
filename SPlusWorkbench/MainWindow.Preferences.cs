@@ -30,7 +30,7 @@ public partial class MainWindow
     {
         autoSaveTimer.Stop();
         autoSaveTimer.Interval = TimeSpan.FromMinutes(settings.AutoSaveIntervalMinutes);
-        if (settings.AutoSaveEnabled && !safeMode)
+        if (settings.AutoSaveEnabled)
             autoSaveTimer.Start();
     }
 
@@ -43,6 +43,7 @@ public partial class MainWindow
 
         int saved = 0;
         int skipped = 0;
+        string firstWarning = "";
         foreach (DocumentTab document in openDocuments)
         {
             if (!document.Dirty || document.File.Path == null || document.Editor.IsReadOnly)
@@ -53,37 +54,30 @@ public partial class MainWindow
                 if (!document.File.TryAutoSave(document.Editor.Text))
                 {
                     skipped++;
-                    ReportAutoSaveWarning(document, "File changed or disappeared on disk. Review before saving.");
+                    if (firstWarning.Length == 0)
+                        firstWarning = document.Caption.Text + ": File changed or disappeared on disk. Review before saving.";
                     continue;
                 }
 
                 document.SavedText = document.Editor.Text;
                 document.Dirty = false;
-                document.AutoSaveWarning = "";
                 UpdateCaption(document);
                 saved++;
             }
             catch (Exception ex)
             {
                 skipped++;
-                ReportAutoSaveWarning(document, ex.Message);
+                if (firstWarning.Length == 0)
+                    firstWarning = document.Caption.Text + ": " + ex.Message;
             }
         }
 
         if (saved > 0 || skipped > 0)
         {
             StatusText.Text = "Autosave: " + saved + " saved" +
-                (skipped > 0 ? ", " + skipped + " skipped (see diagnostic log)" : "") +
+                (skipped > 0 ? ", " + skipped + " skipped. " + firstWarning : "") +
                 " at " + DateTime.Now.ToString("HH:mm:ss");
         }
-    }
-
-    private static void ReportAutoSaveWarning(DocumentTab document, string message)
-    {
-        if (document.AutoSaveWarning == message)
-            return;
-        document.AutoSaveWarning = message;
-        CrashLog.Write("Autosave skipped " + document.File.Path + ": " + message);
     }
 
     private void ShowSettings()
@@ -117,8 +111,7 @@ public partial class MainWindow
         try
         {
             AppearanceSettings next = window.Result;
-            IHighlightingDefinition? nextSyntax = safeMode ? null :
-                AppearanceTheme.CreateHighlighting(next.GetPalette());
+            IHighlightingDefinition nextSyntax = AppearanceTheme.CreateHighlighting(next.GetPalette());
 
             AppearanceTheme.ApplyApplication(next);
             settings.Appearance = next;

@@ -38,11 +38,10 @@ internal static class AppearanceTheme
                 resources.MergedDictionaries.Remove(fluentDictionary);
             fluentDictionary = next;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // Preserve the custom editor and chrome colors even if a platform
             // theme is not available for this Windows installation.
-            CrashLog.Error("WPF Fluent theme", ex);
         }
 
         if (appearance.IsDark)
