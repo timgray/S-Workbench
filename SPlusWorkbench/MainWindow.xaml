@@ -66,12 +66,13 @@
   </Window.Resources>
   <DockPanel>
     <Menu DockPanel.Dock="Top" Background="{DynamicResource WorkbenchBackground}" Padding="0" MinHeight="0" Foreground="{DynamicResource WorkbenchText}">
-      <MenuItem Header="_File" Style="{StaticResource CompactMenuHeader}">
+      <MenuItem x:Name="FileMenu" Header="_File" Style="{StaticResource CompactMenuHeader}" SubmenuOpened="FileMenuOpened">
         <MenuItem Header="_New">
           <MenuItem Header="_Blank module" InputGestureText="Ctrl+N" Click="NewClick"/>
           <MenuItem Header="From a _template..." Click="NewFromTemplateClick"/>
         </MenuItem>
         <MenuItem Header="_Open..." InputGestureText="Ctrl+O" Click="OpenClick"/>
+        <MenuItem x:Name="RecentFilesMenu" Header="_Recent files" IsEnabled="False"/>
         <Separator/>
         <MenuItem Header="_Save" InputGestureText="Ctrl+S" Click="SaveClick"/>
         <MenuItem Header="Save _As..." InputGestureText="Ctrl+Shift+S" Click="SaveAsClick"/>
@@ -91,7 +92,7 @@
         <MenuItem Header="_Rebuild" InputGestureText="Ctrl+F12" Click="RebuildClick"/>
       </MenuItem>
       <MenuItem x:Name="ToolsMenu" Header="_Tools" Style="{StaticResource CompactMenuHeader}" SubmenuOpened="ToolsMenuOpened">
-        <MenuItem Header="Crestron installation..." Click="SettingsClick"/>
+        <MenuItem Header="Code Cleanup" Click="CodeCleanupClick"/>
         <Separator/>
         <MenuItem x:Name="ApiFilesMenu" Header="SIMPL# Library APIs" IsEnabled="False"/>
       </MenuItem>
@@ -119,11 +120,23 @@
           <Button Content="Save" Margin="0,0,6,0" Padding="10,4" Click="SaveClick"/>
           <Border Width="1" Background="{DynamicResource WorkbenchBorder}" Margin="5,0,12,0"/>
           <TextBlock Text="Target" Foreground="{DynamicResource WorkbenchToolbarText}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-          <ComboBox x:Name="TargetBox" Width="105" VerticalAlignment="Center" Margin="0,0,10,0">
-            <ComboBoxItem Content="4-Series" Tag="series4"/>
-            <ComboBoxItem Content="3-Series" Tag="series3"/>
-            <ComboBoxItem Content="2-Series" Tag="series2"/>
-          </ComboBox>
+          <ToggleButton x:Name="TargetButton" Content="4-Series" MinWidth="105" Padding="8,4"
+                        VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="Choose compile targets"/>
+          <Popup PlacementTarget="{Binding ElementName=TargetButton}" Placement="Bottom"
+                 IsOpen="{Binding IsChecked, ElementName=TargetButton, Mode=TwoWay}" StaysOpen="False"
+                 AllowsTransparency="True">
+            <Border Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}"
+                    BorderThickness="1" Padding="10" MinWidth="145">
+              <StackPanel>
+                <CheckBox x:Name="Target2Box" Content="2-Series" Click="TargetSelectionChanged"
+                          Foreground="{DynamicResource WorkbenchText}" Margin="0,0,0,7"/>
+                <CheckBox x:Name="Target3Box" Content="3-Series" Click="TargetSelectionChanged"
+                          Foreground="{DynamicResource WorkbenchText}" Margin="0,0,0,7"/>
+                <CheckBox x:Name="Target4Box" Content="4-Series" Click="TargetSelectionChanged"
+                          Foreground="{DynamicResource WorkbenchText}"/>
+              </StackPanel>
+            </Border>
+          </Popup>
           <Button x:Name="BuildButton" Content="Build" ToolTip="Build (F12)" Margin="0,0,6,0" Padding="10,4" Click="BuildClick" Foreground="{DynamicResource WorkbenchAccent}"/>
           <Button x:Name="RebuildButton" Content="Rebuild" ToolTip="Rebuild (Ctrl+F12)" Margin="0,0,6,0" Padding="10,4" Click="RebuildClick"/>
           <Button Content="Add Category" ToolTip="Insert a category at the current line" Margin="0,0,6,0" Padding="10,4" Click="AddCategoryClick"/>
@@ -137,7 +150,7 @@
         <TextBlock x:Name="StatusText" Foreground="{DynamicResource WorkbenchToolbarText}" Text="Ready" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
     </Border>
-    <Grid x:Name="EditorLayout" Margin="8">
+    <Grid x:Name="EditorLayout" Margin="0">
       <Grid.RowDefinitions>
         <RowDefinition Height="*" MinHeight="150"/>
         <RowDefinition x:Name="OutputSplitterRow" Height="6"/>
@@ -179,15 +192,39 @@
         <Border x:Name="ApiTabStrip" Grid.Column="3" Visibility="Collapsed"
                 Background="{DynamicResource WorkbenchRaised}" BorderBrush="{DynamicResource WorkbenchBorder}" BorderThickness="1">
           <Button x:Name="ApiToggle" Click="ToggleApiPanelClick" VerticalAlignment="Top" HorizontalAlignment="Stretch"
-                  Padding="4,10" Margin="1" ToolTip="Expand or collapse SIMPL# APIs">
-            <TextBlock x:Name="ApiToggleText" Text="SIMPL# APIs" FontWeight="SemiBold">
+                  MinWidth="0" MinHeight="0" Padding="2,8" Margin="0"
+                  Background="Transparent" Foreground="{DynamicResource WorkbenchText}"
+                  ToolTip="Expand or collapse SIMPL# APIs">
+            <!-- The normal Fluent button has too much padding for a narrow vertical tab. -->
+            <Button.Template>
+              <ControlTemplate TargetType="{x:Type Button}">
+                <Border x:Name="TabBackground" Background="{TemplateBinding Background}"
+                        Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent"
+                        SnapsToDevicePixels="True">
+                  <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="TabBackground" Property="Background" Value="{DynamicResource WorkbenchSurface}"/>
+                  </Trigger>
+                  <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="TabBackground" Property="Background" Value="{DynamicResource WorkbenchBackground}"/>
+                  </Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="TabBackground" Property="BorderBrush" Value="{DynamicResource WorkbenchAccent}"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+            <TextBlock x:Name="ApiToggleText" Text="SIMPL# APIs" FontSize="12" FontWeight="SemiBold">
               <TextBlock.LayoutTransform><RotateTransform Angle="90"/></TextBlock.LayoutTransform>
             </TextBlock>
           </Button>
         </Border>
       </Grid>
-      <GridSplitter x:Name="OutputSplitter" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{DynamicResource WorkbenchBorder}" ShowsPreview="True"/>
-      <Border Grid.Row="2" Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}" BorderThickness="1">
+      <GridSplitter x:Name="OutputSplitter" Grid.Row="1" PreviewMouseDown="OutputInteraction" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{DynamicResource WorkbenchBorder}" ShowsPreview="True"/>
+      <Border Grid.Row="2" Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}" BorderThickness="1"
+              PreviewMouseDown="OutputInteraction" PreviewMouseWheel="OutputInteraction">
         <DockPanel>
           <Border DockPanel.Dock="Top" Background="{DynamicResource WorkbenchRaised}" Padding="8,4">
             <DockPanel LastChildFill="True">
@@ -204,8 +241,13 @@
                   <TextBlock Text="Build Output" FontWeight="SemiBold"/>
                 </StackPanel>
               </Button>
-              <TextBlock x:Name="OutputSummary" Text="Ready" VerticalAlignment="Center"
-                         TextTrimming="CharacterEllipsis" Foreground="{DynamicResource WorkbenchText}"/>
+              <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                         FontWeight="SemiBold" Foreground="{DynamicResource WorkbenchText}">
+                <Run x:Name="OutputSummary" Text="Ready" Foreground="{DynamicResource WorkbenchText}"/>
+                <Run x:Name="OutputErrorCount" Text="" Foreground="{DynamicResource WorkbenchBuildError}"/>
+                <Run x:Name="OutputWarningCount" Text="" Foreground="{DynamicResource WorkbenchBuildWarning}"/>
+                <Run x:Name="OutputApiWarnings" Text="" Foreground="{DynamicResource WorkbenchBuildWarning}"/>
+              </TextBlock>
             </DockPanel>
           </Border>
           <ListBox x:Name="OutputList" FontFamily="Consolas" FontSize="12" BorderThickness="0"

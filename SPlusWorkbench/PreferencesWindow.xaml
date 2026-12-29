@@ -2,44 +2,134 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Icon="pack://application:,,,/Assets/splus_workbench.ico"
-        Title="Preferences" Width="640" SizeToContent="Height" ResizeMode="NoResize"
+        Title="Preferences" Width="680" Height="610" MinWidth="500" MinHeight="350" ResizeMode="CanResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource WorkbenchBackground}" Foreground="{DynamicResource WorkbenchText}">
-  <StackPanel Margin="20">
-    <TextBlock Text="Editor and build" FontWeight="SemiBold" Margin="0,0,0,8"/>
-    <CheckBox x:Name="CloseBracketsBox" Content="Automatically close brackets" Margin="0,0,0,5"/>
-    <CheckBox x:Name="OpenOutputBox" Content="Open build output when compiling" Margin="0,0,0,5"/>
-    <CheckBox x:Name="DockApisBox" Content="Dock SIMPL# library APIs on right" Margin="0,0,0,16"/>
-    <Border Height="1" Background="{DynamicResource WorkbenchBorder}" Margin="0,0,0,14"/>
-    <TextBlock Text="Autosave" FontWeight="SemiBold" Margin="0,0,0,8"/>
-    <CheckBox x:Name="AutoSaveBox" Content="Automatically save modified files" Margin="0,0,0,8"
-              Checked="AutoSaveChanged" Unchecked="AutoSaveChanged"/>
-    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-      <TextBlock Text="Save every" VerticalAlignment="Center" Margin="0,0,10,0"/>
-      <ComboBox x:Name="IntervalBox" Width="100">
-        <ComboBoxItem Content="1 minute" Tag="1"/>
-        <ComboBoxItem Content="2 minutes" Tag="2"/>
-        <ComboBoxItem Content="5 minutes" Tag="5"/>
-        <ComboBoxItem Content="10 minutes" Tag="10"/>
-        <ComboBoxItem Content="15 minutes" Tag="15"/>
-        <ComboBoxItem Content="30 minutes" Tag="30"/>
-      </ComboBox>
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <TextBlock x:Name="ValidationText" TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,8"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Save" IsDefault="True" Click="SaveClick" MinWidth="82" Margin="0,0,8,0"/>
+        <Button Content="Cancel" IsCancel="True" MinWidth="82"/>
+      </StackPanel>
     </StackPanel>
-    <TextBlock Text="Saves all modified, previously named modules and libraries. Untitled tabs still need Save As."
-               TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,16"/>
-    <Border Height="1" Background="{DynamicResource WorkbenchBorder}" Margin="0,0,0,14"/>
-    <TextBlock Text="Template folder" FontWeight="SemiBold" Margin="0,0,0,8"/>
-    <DockPanel Margin="0,0,0,6">
-      <Button DockPanel.Dock="Right" Content="Browse..." Click="BrowseFolderClick" Margin="6,0,0,0"/>
-      <TextBox x:Name="TemplateFolderBox" Padding="5" VerticalContentAlignment="Center"/>
-    </DockPanel>
-    <Button Content="Use default folder" Click="ResetFolderClick" HorizontalAlignment="Left" Margin="0,0,0,6"/>
-    <TextBlock Text="Files ending in .tpl appear under File > New > From a template."
-               TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,12"/>
-    <TextBlock x:Name="ValidationText" TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,8"/>
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="Save" IsDefault="True" Click="SaveClick" MinWidth="82" Margin="0,0,8,0"/>
-      <Button Content="Cancel" IsCancel="True" MinWidth="82"/>
-    </StackPanel>
-  </StackPanel>
+    <TabControl x:Name="SettingsTabs" SelectedIndex="0"
+                Background="{DynamicResource WorkbenchSurface}" BorderBrush="{DynamicResource WorkbenchBorder}">
+      <TabItem Header="Editor and build">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="14">
+            <TextBlock Text="Editor and build" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+              <TextBlock Text="Tab size (spaces)" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <ComboBox x:Name="TabSizeBox" Width="84">
+                <ComboBoxItem Content="1" Tag="1"/>
+                <ComboBoxItem Content="2" Tag="2"/>
+                <ComboBoxItem Content="3" Tag="3"/>
+                <ComboBoxItem Content="4" Tag="4"/>
+                <ComboBoxItem Content="5" Tag="5"/>
+                <ComboBoxItem Content="6" Tag="6"/>
+                <ComboBoxItem Content="7" Tag="7"/>
+                <ComboBoxItem Content="8" Tag="8"/>
+              </ComboBox>
+            </StackPanel>
+            <CheckBox x:Name="IndentationGuidesBox" Content="Show indentation guides" Margin="0,0,0,5"/>
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+              <TextBlock Text="Code Cleanup" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <ComboBox x:Name="CleanupModeBox" MinWidth="230">
+                <ComboBoxItem Content="Formatting only"/>
+                <ComboBoxItem Content="Formatting and light syntax correction"/>
+              </ComboBox>
+            </StackPanel>
+            <CheckBox x:Name="CloseBracketsBox" Content="Automatically close brackets" Margin="0,0,0,5"/>
+            <TextBlock Text="Default compile targets" FontWeight="SemiBold" Margin="0,8,0,5"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+              <CheckBox x:Name="DefaultTarget2Box" Content="2-Series" Margin="0,0,16,0"/>
+              <CheckBox x:Name="DefaultTarget3Box" Content="3-Series" Margin="0,0,16,0"/>
+              <CheckBox x:Name="DefaultTarget4Box" Content="4-Series"/>
+            </StackPanel>
+            <TextBlock Text="Used for new modules and modules without a recognized .ush header."
+                       Foreground="{DynamicResource WorkbenchMuted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <CheckBox x:Name="OpenOutputBox" Content="Open build output when compiling" Margin="0,0,0,5"/>
+            <CheckBox x:Name="AutoCollapseOutputBox" Content="Auto-collapse build output after a successful compile"
+                      Margin="0,0,0,5" Checked="AutoCollapseOutputChanged" Unchecked="AutoCollapseOutputChanged"/>
+            <StackPanel Orientation="Horizontal" Margin="24,0,0,8">
+              <TextBlock Text="Collapse after" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBox x:Name="OutputCollapseSecondsBox" Width="52" MaxLength="2"
+                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+              <TextBlock Text="seconds (0 = immediately)" VerticalAlignment="Center" Margin="8,0,0,0"
+                         Foreground="{DynamicResource WorkbenchMuted}"/>
+            </StackPanel>
+            <CheckBox x:Name="DockApisBox" Content="Dock SIMPL# library APIs on right" Margin="0,0,0,16"/>
+            <Border Height="1" Background="{DynamicResource WorkbenchBorder}" Margin="0,0,0,14"/>
+            <TextBlock Text="Autosave" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <CheckBox x:Name="AutoSaveBox" Content="Automatically save modified files" Margin="0,0,0,8"
+                      Checked="AutoSaveChanged" Unchecked="AutoSaveChanged"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+              <TextBlock Text="Save every" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <ComboBox x:Name="IntervalBox" Width="100">
+                <ComboBoxItem Content="1 minute" Tag="1"/>
+                <ComboBoxItem Content="2 minutes" Tag="2"/>
+                <ComboBoxItem Content="5 minutes" Tag="5"/>
+                <ComboBoxItem Content="10 minutes" Tag="10"/>
+                <ComboBoxItem Content="15 minutes" Tag="15"/>
+                <ComboBoxItem Content="30 minutes" Tag="30"/>
+              </ComboBox>
+            </StackPanel>
+            <TextBlock Text="Saves all modified, previously named modules and libraries. Untitled tabs still need Save As."
+                       TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,16"/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Startup and templates">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="14">
+            <TextBlock Text="Template folder" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <DockPanel Margin="0,0,0,6">
+              <Button DockPanel.Dock="Right" Content="Browse..." Click="BrowseFolderClick" Margin="6,0,0,0"/>
+              <TextBox x:Name="TemplateFolderBox" LostKeyboardFocus="TemplateFolderChanged" Padding="5" VerticalContentAlignment="Center"/>
+            </DockPanel>
+            <Button Content="Use default folder" Click="ResetFolderClick" HorizontalAlignment="Left" Margin="0,0,0,6"/>
+            <TextBlock Text="Files ending in .tpl appear under File > New > From a template."
+                       TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,12"/>
+            <Border Height="1" Background="{DynamicResource WorkbenchBorder}" Margin="0,0,0,14"/>
+            <TextBlock Text="When WorkBench starts" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <ComboBox x:Name="StartupModeBox" Width="230" HorizontalAlignment="Left"
+                      SelectionChanged="StartupModeChanged" Margin="0,0,0,12">
+              <ComboBoxItem Content="No document"/>
+              <ComboBoxItem Content="Blank module"/>
+              <ComboBoxItem Content="New module from template"/>
+            </ComboBox>
+            <TextBlock Text="Startup template" Margin="0,0,0,5"/>
+            <DockPanel Margin="0,0,0,6">
+              <Button x:Name="RefreshTemplatesButton" DockPanel.Dock="Right" Content="Refresh"
+                      Click="RefreshTemplatesClick" Margin="6,0,0,0"/>
+              <ComboBox x:Name="StartupTemplateBox" MinWidth="180"/>
+            </DockPanel>
+            <TextBlock x:Name="TemplateListStatus" TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorkbenchMuted}" Margin="0,0,0,8"/>
+            <TextBlock Text="If the startup template is unavailable, a blank module opens instead. Files opened from Windows bypass these startup options."
+                       TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}"/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem x:Name="InstallationTab" Header="Crestron installation">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="14">
+            <TextBlock Text="SIMPL+ cross compiler" FontWeight="SemiBold" Margin="0,0,0,5"/>
+            <DockPanel Margin="0,0,0,16">
+              <Button DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" Click="BrowseCompiler"/>
+              <TextBox x:Name="CompilerBox" Padding="5" VerticalContentAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Text="SIMPL+ language reference (.chm)" FontWeight="SemiBold" Margin="0,0,0,5"/>
+            <DockPanel Margin="0,0,0,12">
+              <Button DockPanel.Dock="Right" Content="Browse..." Margin="6,0,0,0" Click="BrowseHelp"/>
+              <TextBox x:Name="HelpBox" Padding="5" VerticalContentAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Text="Use files from your existing Crestron installation. Neither file is bundled with Workbench."
+                       TextWrapping="Wrap" Foreground="{DynamicResource WorkbenchMuted}"/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
 </Window>

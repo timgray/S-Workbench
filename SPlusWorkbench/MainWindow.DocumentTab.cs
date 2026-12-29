@@ -13,20 +13,23 @@ public partial class MainWindow
         public TextEditor Editor { get; }
         public ErrorLineNumberMargin ErrorMargin { get; }
         public BracketEditing Brackets { get; }
+        public IndentationGuideRenderer IndentationGuides { get; }
         public TabItem Tab { get; }
         public TextBlock Caption { get; }
         public string UntitledName { get; }
         private SearchPanel? search;
         public string SavedText { get; set; }
         public bool Dirty { get; set; }
+        public CompileTargets Targets { get; set; }
 
         public DocumentTab(SourceFile file, TextEditor editor, TabItem tab, TextBlock caption, string name,
-            ErrorLineNumberMargin errorMargin, BracketEditing brackets)
+            ErrorLineNumberMargin errorMargin, BracketEditing brackets, IndentationGuideRenderer indentationGuides)
         {
             File = file;
             Editor = editor;
             ErrorMargin = errorMargin;
             Brackets = brackets;
+            IndentationGuides = indentationGuides;
             Tab = tab;
             Caption = caption;
             UntitledName = name;

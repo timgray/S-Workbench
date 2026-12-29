@@ -11,15 +11,40 @@ public partial class MainWindow
 {
     private void PreferencesClick(object sender, RoutedEventArgs e)
     {
-        PreferencesWindow window = new PreferencesWindow(settings) { Owner = this };
+        if (!building)
+            ShowSettings();
+    }
+
+    private void ShowSettings(bool showInstallation = false)
+    {
+        // Do not close the output pane behind a preferences dialog.
+        outputCollapseTimer.Stop();
+        PreferencesWindow window = new PreferencesWindow(settings, showInstallation) { Owner = this };
         if (window.ShowDialog() != true)
             return;
 
+        settings.DefaultTargets = window.DefaultTargets;
+        RefreshTargetSelection();
+        settings.CompilerPath = window.CompilerPath;
+        settings.HelpPath = window.HelpPath;
+        settings.TabSize = window.TabSize;
+        settings.ShowIndentationGuides = window.ShowIndentationGuides;
+        settings.CleanupCorrectSyntax = window.CleanupCorrectSyntax;
+        foreach (DocumentTab document in openDocuments)
+        {
+            document.Editor.Options.IndentationSize = settings.TabSize;
+            document.IndentationGuides.Update(settings.ShowIndentationGuides, settings.Appearance);
+        }
+
         settings.AutoCloseBrackets = window.CloseBrackets;
         settings.AutoOpenBuildOutput = window.OpenBuildOutput;
+        settings.AutoCollapseBuildOutput = window.AutoCollapseBuildOutput;
+        settings.BuildOutputCollapseSeconds = window.BuildOutputCollapseSeconds;
         settings.AutoSaveEnabled = window.AutoSaveEnabled;
         settings.AutoSaveIntervalMinutes = window.AutoSaveMinutes;
         settings.TemplateFolder = window.TemplateFolder;
+        settings.StartupMode = window.StartupMode;
+        settings.StartupTemplateName = window.StartupTemplateName;
         ConfigureAutoSave();
         SetApiDocked(window.DockApis);
         TrySaveSettings();
@@ -80,16 +105,6 @@ public partial class MainWindow
         }
     }
 
-    private void ShowSettings()
-    {
-        SettingsWindow window = new SettingsWindow(settings) { Owner = this };
-        if (window.ShowDialog() == true)
-        {
-            TrySaveSettings();
-            StatusText.Text = "Crestron installation settings updated.";
-        }
-    }
-
     private void TrySaveSettings()
     {
         try
@@ -127,6 +142,7 @@ public partial class MainWindow
                 AppearanceTheme.ApplyEditor(document.Editor, next);
                 document.ErrorMargin.UpdateAppearance(next);
                 document.Brackets.UpdateAppearance(next);
+                document.IndentationGuides.Update(settings.ShowIndentationGuides, next);
             }
 
             foreach (ApiViewerWindow viewer in apiViewers.Values)
@@ -144,5 +160,4 @@ public partial class MainWindow
         }
     }
 
-    private void SettingsClick(object sender, RoutedEventArgs e) { if (!building) ShowSettings(); }
 }

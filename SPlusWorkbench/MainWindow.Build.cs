@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Documents;
 using System.Windows.Media;
 
 namespace SPlusWorkbench;
@@ -17,6 +18,8 @@ public partial class MainWindow
         if (building)
             return;
 
+        // A previous successful build must never close the next build's output.
+        outputCollapseTimer.Stop();
         DocumentTab? document = ActiveDocument;
         if (document == null)
             return;
@@ -25,7 +28,7 @@ public partial class MainWindow
         {
             MessageBox.Show(this,
                 "Browse to SPlusCC.exe in your Crestron installation.", "Compiler not configured");
-            ShowSettings();
+            ShowSettings(showInstallation: true);
             if (!File.Exists(settings.CompilerPath))
                 return;
         }
@@ -39,12 +42,17 @@ public partial class MainWindow
             return;
         }
 
-        string target = (string)((ComboBoxItem)TargetBox.SelectedItem).Tag;
-        settings.Target = target;
-        TrySaveSettings();
+        CompileTargets targets = document.Targets;
+        if (!CompilerTargets.IsValid(targets))
+        {
+            StatusText.Text = "Select at least one compile target.";
+            return;
+        }
 
         // Keep this tab open and read-only until the compiler stops reading its source.
         building = true;
+        TargetButton.IsChecked = false;
+        RefreshTargetSelection();
         BuildButton.IsEnabled = false;
         RebuildButton.IsEnabled = false;
         document.Editor.IsReadOnly = true;
@@ -52,7 +60,10 @@ public partial class MainWindow
         foreach (DocumentTab openDocument in openDocuments)
             openDocument.ErrorMargin.ClearErrors();
 
-        OutputSummary.Text = "Building...";
+        SetOutputSummary("Building...", "WorkbenchText");
+        OutputErrorCount.Text = "";
+        OutputWarningCount.Text = "";
+        OutputApiWarnings.Text = "";
         if (settings.AutoOpenBuildOutput && settings.BuildOutputCollapsed)
         {
             settings.BuildOutputCollapsed = false;
@@ -62,28 +73,29 @@ public partial class MainWindow
         BuildProgress.Visibility = Visibility.Visible;
         BuildProgress.IsIndeterminate = true;
         StatusText.Text = "Compiling " + Path.GetFileName(document.File.Path);
-        AddOutput((rebuild ? "Rebuild " : "Build ") + document.File.Path + " [ " + target + " ]", null);
+        AddOutput((rebuild ? "Rebuild " : "Build ") + document.File.Path + " [ " + CompilerTargets.Describe(targets) + " ]", null);
 
-        bool reportedError = false;
-        int markedLines = 0;
+        bool safeToCollapse = false;
+        CompilerDiagnosticCounts diagnostics = new CompilerDiagnosticCounts(targets);
+        int apiWarnings = 0;
 
         try
         {
-            int code = await CompilerService.BuildAsync(settings.CompilerPath, document.File.Path!, target,
+            int code = await CompilerService.BuildAsync(settings.CompilerPath, document.File.Path!, targets,
                 rebuild, ReceiveCompilerOutput);
 
             // SPlusCC compiles the module but does not produce the editor's
             // SIMPL# API browser files. Generate those with the installed
             // Crestron header utility after a successful compile.
             bool apiSuccess = true;
-            if (code == 0 && !reportedError)
+            if (code == 0 && !diagnostics.HasErrors)
             {
                 try
                 {
                     string source = document.Editor.Text;
                     if (LibraryApiFiles.ReferencedNames(source).Count > 0)
                     {
-                        OutputSummary.Text = "Generating library APIs...";
+                        SetOutputSummary("Generating library APIs...", "WorkbenchText");
                         apiSuccess = await LibraryApiGenerator.GenerateAsync(settings.CompilerPath,
                             document.File.Path!, source, rebuild,
                             ReceiveApiOutput);
@@ -92,41 +104,37 @@ public partial class MainWindow
                 catch (Exception ex)
                 {
                     apiSuccess = false;
+                    apiWarnings++;
                     AddOutput("API warning: " + ex.Message, null);
                 }
             }
 
-            bool buildSucceeded = code == 0 && !reportedError;
-            string result;
-            string summary;
-            if (buildSucceeded)
-            {
-                result = "Compiler finished (exit code 0). Review output for diagnostics.";
-                summary = "Build finished";
-            }
-            else
-            {
-                result = "Compiler reported an error or returned a nonzero exit code (" + code + ").";
-                summary = "Build failed";
-            }
+            bool buildSucceeded = code == 0 && !diagnostics.HasErrors;
+            ShowBuildResult(buildSucceeded, diagnostics, apiSuccess, apiWarnings, code);
+            AddTargetResults(diagnostics, code);
+            string result = buildSucceeded
+                ? "Compiler finished (exit code 0)."
+                : "Build failed (exit code " + code + ").";
+
+            if (buildSucceeded || diagnostics.Errors > 0 || diagnostics.Warnings > 0 ||
+                diagnostics.ErrorCountIncomplete || diagnostics.WarningCountIncomplete)
+                result += " " + FormatDiagnosticCount(diagnostics.Errors, "error", diagnostics.ErrorCountIncomplete) +
+                    ", " + FormatDiagnosticCount(diagnostics.Warnings, "warning", diagnostics.WarningCountIncomplete) + ".";
 
             if (!apiSuccess)
-            {
                 result += " Some library APIs could not be generated.";
-                summary = "Build finished (API warning)";
-            }
-
             AddOutput(result, null);
             StatusText.Text = result;
-            if (markedLines > 0)
-                summary += " (" + markedLines + (markedLines == 1 ? " error line)" : " error lines)");
-            OutputSummary.Text = summary;
+            // Keep the pane available after errors, nonzero exit codes or a
+            // failure to generate a referenced library's API file.
+            safeToCollapse = buildSucceeded && apiSuccess;
         }
         catch (Exception ex)
         {
             AddOutput("Unable to run compiler: " + ex.Message, null);
             StatusText.Text = "Build failed.";
-            OutputSummary.Text = "Build failed";
+            ShowBuildResult(false, diagnostics, true, apiWarnings, null);
+            AddTargetResults(diagnostics, null);
         }
         finally
         {
@@ -136,6 +144,9 @@ public partial class MainWindow
             BuildButton.IsEnabled = true;
             RebuildButton.IsEnabled = true;
             building = false;
+            RefreshTargetSelection();
+            if (safeToCollapse)
+                ScheduleOutputCollapse();
         }
 
         // Process output arrives on worker threads. WPF controls and the
@@ -147,21 +158,16 @@ public partial class MainWindow
 
             void UpdateCompilerLine()
             {
-                if (CompilerService.IsError(line))
-                    reportedError = true;
+                diagnostics.AddLine(line);
+                UpdateOutputCounts(diagnostics);
 
                 int lineNumber = CompilerService.GetLineNumber(line);
                 DocumentTab? diagnosticDocument = null;
                 if (lineNumber > 0)
                     diagnosticDocument = FindDiagnosticDocument(line, document);
 
-                if (diagnosticDocument != null && CompilerService.IsErrorDiagnostic(line) &&
-                    diagnosticDocument.ErrorMargin.MarkError(lineNumber))
-                {
-                    markedLines++;
-                    OutputSummary.Text = "Building... (" + markedLines +
-                        (markedLines == 1 ? " error line)" : " error lines)");
-                }
+                if (diagnosticDocument != null && CompilerService.IsErrorDiagnostic(line))
+                    diagnosticDocument.ErrorMargin.MarkError(lineNumber);
                 AddOutput(line, diagnosticDocument);
             }
         }
@@ -174,8 +180,82 @@ public partial class MainWindow
 
             void UpdateApiLine()
             {
+                if (line.StartsWith("API warning:", StringComparison.OrdinalIgnoreCase))
+                {
+                    apiWarnings++;
+                    OutputApiWarnings.Text = "   " + FormatCount(apiWarnings, "API warning");
+                }
                 AddOutput(line, null);
             }
+        }
+    }
+
+    private void SetOutputSummary(string text, string brushResource)
+    {
+        OutputSummary.Text = text;
+        OutputSummary.SetResourceReference(TextElement.ForegroundProperty, brushResource);
+    }
+
+    private static string FormatCount(int count, string label)
+    {
+        return count + " " + label + (count == 1 ? "" : "s");
+    }
+
+    private static string FormatDiagnosticCount(int count, string label, bool incomplete)
+    {
+        if (!incomplete)
+            return FormatCount(count, label);
+        if (count == 0)
+            return char.ToUpperInvariant(label[0]) + label.Substring(1) + " count unavailable";
+        return FormatCount(count, label) + " identified";
+    }
+
+    private void AddTargetResults(CompilerDiagnosticCounts diagnostics, int? exitCode)
+    {
+        if (!diagnostics.MultipleTargets)
+            return;
+
+        AddOutput("Target results (shared diagnostics count once in the build summary):", null);
+        foreach (string line in diagnostics.DescribeTargets(exitCode))
+            AddOutput("  " + line, null);
+        if (diagnostics.ErrorCountIncomplete || diagnostics.WarningCountIncomplete)
+            AddOutput("Some compiler totals could not be matched to individual messages. Unique counts may be incomplete.", null);
+    }
+
+    private void UpdateOutputCounts(CompilerDiagnosticCounts diagnostics)
+    {
+        OutputErrorCount.Text = diagnostics.Errors > 0 || diagnostics.ErrorCountIncomplete
+            ? "   " + FormatDiagnosticCount(diagnostics.Errors, "error", diagnostics.ErrorCountIncomplete) : "";
+        OutputWarningCount.Text = diagnostics.Warnings > 0 || diagnostics.WarningCountIncomplete
+            ? "   " + FormatDiagnosticCount(diagnostics.Warnings, "warning", diagnostics.WarningCountIncomplete) : "";
+    }
+
+    private void ShowBuildResult(bool succeeded, CompilerDiagnosticCounts diagnostics,
+        bool apiSuccess, int apiWarnings, int? exitCode)
+    {
+        UpdateOutputCounts(diagnostics);
+        OutputApiWarnings.Text = apiWarnings > 0
+            ? "   " + FormatCount(apiWarnings, "API warning")
+            : (apiSuccess ? "" : "   API warning");
+
+        if (succeeded && diagnostics.Errors == 0 && diagnostics.Warnings == 0 &&
+            !diagnostics.ErrorCountIncomplete && !diagnostics.WarningCountIncomplete && apiSuccess && apiWarnings == 0)
+        {
+            SetOutputSummary("Success (0 errors, 0 warnings)", "WorkbenchBuildSuccess");
+        }
+        else if (!succeeded)
+        {
+            // A failed process does not necessarily print an error count.
+            // Report the failure explicitly rather than inventing a count.
+            string text = diagnostics.Errors == 0 && exitCode.HasValue
+                ? "Build failed (exit " + exitCode.Value + ")" : "Build failed";
+            SetOutputSummary(text, "WorkbenchBuildError");
+            if (diagnostics.Errors == 0)
+                OutputErrorCount.Text = "   Error count unavailable";
+        }
+        else
+        {
+            SetOutputSummary("Build finished", "WorkbenchText");
         }
     }
 
@@ -252,12 +332,51 @@ public partial class MainWindow
             OutputList.ScrollIntoView(OutputList.Items[OutputList.Items.Count - 1]);
     }
 
-    private void ToggleOutputClick(object sender, RoutedEventArgs e)
+    private void SetOutputCollapsed(bool collapsed)
     {
+        // Any manual toggle cancels a previously scheduled collapse.
+        outputCollapseTimer.Stop();
+        if (settings.BuildOutputCollapsed == collapsed)
+            return;
+
         RememberOutputHeight();
-        settings.BuildOutputCollapsed = !settings.BuildOutputCollapsed;
+        settings.BuildOutputCollapsed = collapsed;
         ApplyOutputLayout();
         TrySaveSettings();
+    }
+
+    private void ScheduleOutputCollapse()
+    {
+        outputCollapseTimer.Stop();
+        if (!settings.AutoCollapseBuildOutput || settings.BuildOutputCollapsed || closing)
+            return;
+
+        if (settings.BuildOutputCollapseSeconds == 0)
+        {
+            SetOutputCollapsed(true);
+            return;
+        }
+
+        outputCollapseTimer.Interval = TimeSpan.FromSeconds(settings.BuildOutputCollapseSeconds);
+        outputCollapseTimer.Start();
+    }
+
+    private void OutputCollapseTimerTick(object? sender, EventArgs e)
+    {
+        outputCollapseTimer.Stop();
+        if (!building && !closing && IsEnabled && settings.AutoCollapseBuildOutput)
+            SetOutputCollapsed(true);
+    }
+
+    private void OutputInteraction(object sender, MouseEventArgs e)
+    {
+        // If the programmer is reading or resizing the output, leave it open.
+        outputCollapseTimer.Stop();
+    }
+
+    private void ToggleOutputClick(object sender, RoutedEventArgs e)
+    {
+        SetOutputCollapsed(!settings.BuildOutputCollapsed);
     }
 
     private async void BuildClick(object sender, RoutedEventArgs e)

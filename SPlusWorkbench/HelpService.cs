@@ -48,7 +48,7 @@ internal static class HelpService
         // This entire method runs on a worker thread. No file I/O or process launch
         // takes place on the editor's UI thread.
         if (string.IsNullOrWhiteSpace(helpPath) || !File.Exists(helpPath))
-            return "Configure the SIMPL+ reference file under Tools > Crestron installation.";
+            return "Configure the SIMPL+ reference file under Preferences > Settings > Crestron installation.";
 
         string fullPath = Path.GetFullPath(helpPath);
         string? topic = null;

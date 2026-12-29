@@ -55,6 +55,9 @@ internal static class AppearanceTheme
             SetBrush(resources, "WorkbenchToolbar", "#263443");
             SetBrush(resources, "WorkbenchToolbarText", "#ECEFF6");
             SetBrush(resources, "WorkbenchAccent", "#8DC5EA");
+            SetBrush(resources, "WorkbenchBuildSuccess", "#8CE0A4");
+            SetBrush(resources, "WorkbenchBuildError", "#FF9B9B");
+            SetBrush(resources, "WorkbenchBuildWarning", "#FFC36D");
         }
         else
         {
@@ -67,6 +70,9 @@ internal static class AppearanceTheme
             SetBrush(resources, "WorkbenchToolbar", "#DDE7F1");
             SetBrush(resources, "WorkbenchToolbarText", "#243649");
             SetBrush(resources, "WorkbenchAccent", "#185F93");
+            SetBrush(resources, "WorkbenchBuildSuccess", "#176D38");
+            SetBrush(resources, "WorkbenchBuildError", "#9E1927");
+            SetBrush(resources, "WorkbenchBuildWarning", "#895000");
         }
     }
 

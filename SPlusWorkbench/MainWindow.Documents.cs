@@ -26,6 +26,37 @@ public partial class MainWindow
         AddDocument(new SourceFile(), "Untitled " + nextUntitled++);
     }
 
+    private void OpenStartupDocument()
+    {
+        if (settings.StartupMode == StartupDocumentMode.None)
+            return;
+
+        if (settings.StartupMode == StartupDocumentMode.Template)
+        {
+            try
+            {
+                string name = settings.StartupTemplateName;
+                if (string.IsNullOrWhiteSpace(name) || name != Path.GetFileName(name) ||
+                    name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    !Path.GetExtension(name).Equals(".tpl", StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("No valid startup template selected.");
+
+                SourceFile template = SourceFile.ReadTemplate(Path.Combine(settings.TemplateFolder, name));
+                AddDocument(template, Path.GetFileNameWithoutExtension(name), fromTemplate: true);
+                StatusText.Text = "New module from template: " + name;
+                return;
+            }
+            catch (Exception ex)
+            {
+                NewDocument();
+                StatusText.Text = "Startup template unavailable. Opened a blank module. " + ex.Message;
+                return;
+            }
+        }
+
+        NewDocument();
+    }
+
     private void OpenDocument(string path)
     {
         try
@@ -36,6 +67,9 @@ public partial class MainWindow
                 if (string.Equals(document.File.Path, fullPath, StringComparison.OrdinalIgnoreCase))
                 {
                     Documents.SelectedItem = document.Tab;
+                    document.Editor.Focus();
+                    StatusText.Text = fullPath;
+                    RememberRecentlyOpened(fullPath);
                     return;
                 }
             }
@@ -50,6 +84,7 @@ public partial class MainWindow
             SourceFile source = SourceFile.Read(fullPath);
             AddDocument(source, Path.GetFileName(fullPath));
             StatusText.Text = fullPath;
+            RememberRecentlyOpened(fullPath);
         }
         catch (Exception ex)
         {
@@ -93,7 +128,8 @@ public partial class MainWindow
         BracketEditing brackets = new BracketEditing(editor, settings.Appearance,
             BracketCompletionEnabled, documentSyntax != null);
         editor.Options.ConvertTabsToSpaces = true;
-        editor.Options.IndentationSize = 4;
+        editor.Options.IndentationSize = settings.TabSize;
+        IndentationGuideRenderer indentationGuides = new IndentationGuideRenderer(editor, settings.ShowIndentationGuides, settings.Appearance);
         editor.Options.EnableHyperlinks = false;
         editor.Options.EnableEmailHyperlinks = false;
 
@@ -109,7 +145,10 @@ public partial class MainWindow
         header.Children.Add(close);
         tab.Header = header;
 
-        DocumentTab document = new DocumentTab(file, editor, tab, caption, title, errorMargin, brackets);
+        DocumentTab document = new DocumentTab(file, editor, tab, caption, title, errorMargin, brackets, indentationGuides)
+        {
+            Targets = CompilerTargets.ForModule(file.Path, settings.DefaultTargets)
+        };
         if (fromTemplate)
         {
             // A template is a new unsaved file even before the user edits it.
@@ -229,6 +268,7 @@ public partial class MainWindow
             document.SavedText = document.Editor.Text;
             document.Dirty = false;
             UpdateCaption(document);
+            RefreshTargetSelection();
             StatusText.Text = "Saved " + path;
             return true;
         }
@@ -278,7 +318,15 @@ public partial class MainWindow
         openDocuments.Remove(document);
         Documents.Items.Remove(document.Tab);
         if (openDocuments.Count == 0)
-            NewDocument();
+        {
+            if (settings.StartupMode == StartupDocumentMode.None)
+            {
+                Title = "Tims S+ WorkBench";
+                StatusText.Text = "Ready";
+            }
+            else
+                NewDocument();
+        }
     }
 
     private void NavigateToLine(DocumentTab document, int line)
@@ -360,6 +408,50 @@ public partial class MainWindow
         {
             ShowError("Could not open template", ex);
         }
+    }
+
+    private void RememberRecentlyOpened(string path)
+    {
+        try
+        {
+            RecentFileHistory.Record(path);
+        }
+        catch (Exception ex)
+        {
+            // A failure to save history is not a failure to open the source.
+            StatusText.Text = "File opened. Could not update recent files: " + ex.Message;
+        }
+    }
+
+    private void FileMenuOpened(object sender, RoutedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, FileMenu))
+            return;
+
+        RecentFilesMenu.Items.Clear();
+        foreach (string path in RecentFileHistory.Load())
+        {
+            // A TextBlock treats underscores literally rather than as menu access keys.
+            MenuItem item = new MenuItem
+            {
+                Header = new TextBlock
+                {
+                    Text = Path.GetFileName(path) + "  (" + Path.GetDirectoryName(path) + ")",
+                    MaxWidth = 650, TextTrimming = TextTrimming.CharacterEllipsis
+                },
+                ToolTip = path,
+                Tag = path
+            };
+            item.Click += OpenRecentFileClick;
+            RecentFilesMenu.Items.Add(item);
+        }
+        RecentFilesMenu.IsEnabled = RecentFilesMenu.Items.Count > 0;
+    }
+
+    private void OpenRecentFileClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item && item.Tag is string path)
+            OpenDocument(path);
     }
 
     private void OpenClick(object sender, RoutedEventArgs e)
@@ -538,6 +630,7 @@ public partial class MainWindow
 
         if (ActiveDocument != null)
             UpdateCaption(ActiveDocument);
+        RefreshTargetSelection();
         UpdatePosition();
     }
 }

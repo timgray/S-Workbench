@@ -56,6 +56,16 @@ public partial class MainWindow
             }
         }
 
+        // Escape in the source editing area closes only the output pane.
+        // Do not intercept Escape in search boxes, menus or the API viewer.
+        if (key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None &&
+            ActiveDocument?.Editor.TextArea.IsKeyboardFocused == true && !settings.BuildOutputCollapsed)
+        {
+            SetOutputCollapsed(true);
+            e.Handled = true;
+            return;
+        }
+
         if (key == Key.F1)
         {
             // Consume the event before starting work so no editor or system

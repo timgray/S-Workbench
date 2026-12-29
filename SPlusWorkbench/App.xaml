@@ -12,5 +12,8 @@
     <SolidColorBrush x:Key="WorkbenchToolbar" Color="#DDE7F1"/>
     <SolidColorBrush x:Key="WorkbenchToolbarText" Color="#243649"/>
     <SolidColorBrush x:Key="WorkbenchAccent" Color="#185F93"/>
+    <SolidColorBrush x:Key="WorkbenchBuildSuccess" Color="#176D38"/>
+    <SolidColorBrush x:Key="WorkbenchBuildError" Color="#9E1927"/>
+    <SolidColorBrush x:Key="WorkbenchBuildWarning" Color="#895000"/>
   </Application.Resources>
 </Application>

@@ -5,19 +5,36 @@ using System.Text.Json;
 namespace SPlusWorkbench;
 
 /// <summary>
+/// Selects the document to create when no file was passed to WorkBench.
+/// </summary>
+public enum StartupDocumentMode
+{
+    None,
+    Blank,
+    Template
+}
+
+/// <summary>
 /// Stores settings shared by the editor, compiler integration and utility windows.
 /// </summary>
 public sealed class WorkbenchSettings
 {
     public string CompilerPath { get; set; } = "";
     public string HelpPath { get; set; } = "";
-    public string Target { get; set; } = "series4";
+    public CompileTargets DefaultTargets { get; set; } = CompileTargets.Series4;
     public bool BuildOutputCollapsed { get; set; }
     public bool AutoOpenBuildOutput { get; set; } = true;
+    public bool AutoCollapseBuildOutput { get; set; }
+    public int BuildOutputCollapseSeconds { get; set; } = 3;
     public bool AutoCloseBrackets { get; set; } = true;
+    public int TabSize { get; set; } = 4;
+    public bool ShowIndentationGuides { get; set; } = true;
+    public bool CleanupCorrectSyntax { get; set; }
     public bool AutoSaveEnabled { get; set; }
     public int AutoSaveIntervalMinutes { get; set; } = 5;
     public string TemplateFolder { get; set; } = DefaultTemplateFolder;
+    public StartupDocumentMode StartupMode { get; set; } = StartupDocumentMode.Blank;
+    public string StartupTemplateName { get; set; } = "";
     public static string DefaultTemplateFolder
     {
         get
@@ -66,6 +83,9 @@ public sealed class WorkbenchSettings
             // A bad settings file should not prevent the editor from starting.
         }
 
+        if (!CompilerTargets.IsValid(settings.DefaultTargets))
+            settings.DefaultTargets = CompileTargets.Series4;
+
         settings.Appearance ??= new AppearanceSettings();
         settings.Appearance.Normalize();
         if (!double.IsFinite(settings.BuildOutputHeight))
@@ -76,10 +96,20 @@ public sealed class WorkbenchSettings
             settings.LibraryApiPanelWidth = 420;
         settings.LibraryApiPanelWidth = Math.Clamp(settings.LibraryApiPanelWidth, 240, 900);
 
+        if (settings.BuildOutputCollapseSeconds < 0 || settings.BuildOutputCollapseSeconds > 60)
+            settings.BuildOutputCollapseSeconds = 3;
+
+        if (settings.TabSize < 1 || settings.TabSize > 8)
+            settings.TabSize = 4;
+
         if (settings.AutoSaveIntervalMinutes is not (1 or 2 or 5 or 10 or 15 or 30))
             settings.AutoSaveIntervalMinutes = 5;
         if (string.IsNullOrWhiteSpace(settings.TemplateFolder) || !Path.IsPathFullyQualified(settings.TemplateFolder))
             settings.TemplateFolder = DefaultTemplateFolder;
+
+        if (!Enum.IsDefined(settings.StartupMode))
+            settings.StartupMode = StartupDocumentMode.Blank;
+        settings.StartupTemplateName ??= "";
 
         // Only fill missing paths. An explicitly configured location takes precedence.
         if (string.IsNullOrWhiteSpace(settings.CompilerPath))

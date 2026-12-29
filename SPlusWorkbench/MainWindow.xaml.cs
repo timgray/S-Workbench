@@ -17,6 +17,7 @@ public partial class MainWindow : Window
 {
     // Shared application state and the open document list.
     private readonly WorkbenchSettings settings;
+    private readonly string[] startupArguments;
     private IHighlightingDefinition? syntax;
     private readonly List<DocumentTab> openDocuments = new List<DocumentTab>();
     // The two API display modes keep their own views.
@@ -29,7 +30,7 @@ public partial class MainWindow : Window
     private const double MaximumApiWidth = 900;
     private const double MinimumSourceWidth = 280;
     private const double ApiSplitterWidth = 6;
-    private const double ApiTabWidth = 32;
+    private const double ApiTabWidth = 24;
     private const double MinimumOutputHeight = 75;
     private const double MaximumOutputHeight = 600;
     private const double DefaultOutputHeight = 165;
@@ -38,6 +39,7 @@ public partial class MainWindow : Window
     private const long HelpKeyRepeatMilliseconds = 1000;
     // State used by the different window controllers. Only the UI thread changes it.
     private bool apiLayoutReady;
+    private readonly DispatcherTimer outputCollapseTimer = new DispatcherTimer(DispatcherPriority.Background);
     private readonly DispatcherTimer autoSaveTimer = new DispatcherTimer(DispatcherPriority.Background);
     private bool autoSavePaused;
     private bool closing;
@@ -56,9 +58,11 @@ public partial class MainWindow : Window
     /// </summary>
     public MainWindow(string[] arguments)
     {
+        startupArguments = arguments;
         settings = WorkbenchSettings.Load();
         AppearanceTheme.ApplyApplication(settings.Appearance);
         InitializeComponent();
+        outputCollapseTimer.Tick += OutputCollapseTimerTick;
         ApplyOutputLayout();
         apiLayoutReady = true;
         ApplyApiLayout();
@@ -79,27 +83,13 @@ public partial class MainWindow : Window
             ShowError("Could not load syntax highlighting. Using plain text", ex);
         }
 
-        TargetBox.SelectedIndex = 0;
-        foreach (ComboBoxItem item in TargetBox.Items)
-        {
-            if ((string)item.Tag == settings.Target)
-                TargetBox.SelectedItem = item;
-        }
-
-        foreach (string argument in arguments)
-        {
-            if (File.Exists(argument))
-                OpenDocument(argument);
-        }
-
-        if (openDocuments.Count == 0)
-            NewDocument();
+        RefreshTargetSelection();
 
         autoSaveTimer.Tick += AutoSaveTick;
         ConfigureAutoSave();
 
         StatusText.Text = File.Exists(settings.CompilerPath)
-            ? "Ready" : "Configure the Crestron compiler under Tools.";
+            ? "Ready" : "Configure the Crestron compiler under Preferences > Settings.";
     }
 
     private void MainWindowLoaded(object sender, RoutedEventArgs e)
@@ -107,6 +97,16 @@ public partial class MainWindow : Window
         // Apply the saved sizes again now that WPF knows the actual window size.
         ApplyOutputLayout();
         ApplyApiLayout();
+
+        // Wait until the window exists before reporting a missing file or template.
+        Loaded -= MainWindowLoaded;
+        if (startupArguments.Length > 0)
+        {
+            foreach (string argument in startupArguments)
+                OpenDocument(argument);
+        }
+        else
+            OpenStartupDocument();
     }
 
     private void ShowError(string message, Exception ex)
@@ -140,8 +140,8 @@ public partial class MainWindow : Window
             }
         }
 
+        outputCollapseTimer.Stop();
         autoSaveTimer.Stop();
-        settings.Target = (string)((ComboBoxItem)TargetBox.SelectedItem).Tag;
         RememberOutputHeight();
         TrySaveSettings();
     }
