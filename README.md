@@ -2,7 +2,7 @@
 
 # Tims S+ WorkBench
 
-Version 0.4.6
+Version 0.4.7
 
 A standalone Windows editor and IDE for Crestron SIMPL+ programming, written in C# using WPF and AvalonEdit. It uses the compiler and help system that are already installed on your computer, so you can still compile and use your modules in SIMPL Windows.
 

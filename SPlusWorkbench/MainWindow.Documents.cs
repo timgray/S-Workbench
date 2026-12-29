@@ -207,7 +207,9 @@ public partial class MainWindow
     {
         string title = document.File.Path == null ? document.UntitledName : Path.GetFileName(document.File.Path);
         document.Caption.Text = title + (document.Dirty ? " *" : "");
-        document.Tab.ToolTip = document.File.Path ?? title;
+        // The tooltip belongs to the filename, not the entire tab. A tooltip
+        // on the TabItem can also appear over its editor content.
+        document.Caption.ToolTip = document.File.Path ?? title;
         if (ActiveDocument == document)
             Title = document.Caption.Text + " | Tims S+ WorkBench";
     }

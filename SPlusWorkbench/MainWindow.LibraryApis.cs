@@ -93,8 +93,7 @@ public partial class MainWindow
                     ApiViewerControl newControl = new ApiViewerControl(path, settings.Appearance);
                     tab = new TabItem
                     {
-                        Header = new TextBlock { Text = Path.GetFileName(path) },
-                        ToolTip = path,
+                        Header = new TextBlock { Text = Path.GetFileName(path), ToolTip = path },
                         Tag = path,
                         Content = newControl
                     };
