@@ -2,11 +2,13 @@
 
 # Tims S+ WorkBench
 
-Version 0.4.7
+Version 0.4.9
 
 A standalone Windows editor and IDE for Crestron SIMPL+ programming, written in C# using WPF and AvalonEdit. It uses the compiler and help system that are already installed on your computer, so you can still compile and use your modules in SIMPL Windows.
 
 ![Tims S+ WorkBench editor](AppExample.webp)
+
+For instructions on using the editor, compiling modules and configuring preferences, see the [User Guide](USER_GUIDE.md).
 
 ## Why I wrote this
 
@@ -49,7 +51,9 @@ Oh and most people will probably use the new Construct Simpl Plus Editor when it
 - Preview your editor appearance before applying it.
 - Remember your preferences between sessions.
 
-The Visual Studio theme import is for the editor colors, not the entire Visual Studio user interface.
+Under Preferences > Look and Feel, import a Visual Studio theme and choose **Editor only** or **Whole WorkBench**. Editor only keeps the selected Light or Dark appearance for the rest of the application. Whole WorkBench uses supported interface colors from the theme and fills in missing colors using the editor palette. The preview shows the editor and a sample toolbar before you save. The selection is remembered between sessions.
+
+Use default colors removes the imported theme and restores the built-in appearance. Windows controls some elements, including native file dialogs and title bars, separately.
 
 ### Compiling SIMPL+ code
 

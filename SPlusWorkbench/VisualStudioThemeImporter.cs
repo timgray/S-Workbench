@@ -35,6 +35,7 @@ internal static class VisualStudioThemeImporter
 
         XDocument xml = XDocument.Load(reader);
         Dictionary<string, ColorItem> colors = new Dictionary<string, ColorItem>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, ColorItem> environment = new Dictionary<string, ColorItem>(StringComparer.OrdinalIgnoreCase);
         string name = Path.GetFileNameWithoutExtension(path);
         string extension = Path.GetExtension(path);
 
@@ -90,7 +91,11 @@ internal static class VisualStudioThemeImporter
                 name = (string?)theme.Attribute("Name") ?? name;
                 foreach (XElement category in theme.Elements())
                 {
-                    if (category.Name.LocalName != "Category" || !IsEditorCategory(category))
+                    if (category.Name.LocalName != "Category")
+                        continue;
+                    bool shell = string.Equals((string?)category.Attribute("Name"), "Environment",
+                        StringComparison.OrdinalIgnoreCase);
+                    if (!shell && !IsEditorCategory(category))
                         continue;
 
                     foreach (XElement item in category.Elements())
@@ -116,7 +121,7 @@ internal static class VisualStudioThemeImporter
                                 color.Background = value;
                         }
 
-                        AddColor(colors, itemName, color);
+                        AddColor(shell ? environment : colors, itemName, color);
                     }
                 }
             }
@@ -132,6 +137,13 @@ internal static class VisualStudioThemeImporter
         bool dark = background != null ? EditorPalette.IsDarkColor(background) : darkFallback;
 
         EditorPalette palette = EditorPalette.Create(dark);
+        // Settings exports often have only editor colors. Keep explicit
+        // Environment values when a VS theme also supplies them.
+        palette.WindowBackground = Find(environment, "EnvironmentBackground", "MainWindowActiveCaption")?.Background;
+        palette.PanelBackground = Find(environment, "ToolWindowBackground", "Window")?.Background;
+        palette.ToolbarBackground = Find(environment, "CommandBarGradientBegin", "CommandBarMenuBackgroundGradientBegin")?.Background;
+        palette.WindowText = Find(environment, "ToolWindowText", "WindowText")?.Foreground;
+        palette.Accent = Find(environment, "AccentMedium", "AccentLight")?.Background;
         palette.Background = plain?.Background ?? palette.Background;
         palette.Foreground = plain?.Foreground ?? palette.Foreground;
 

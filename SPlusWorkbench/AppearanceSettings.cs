@@ -12,6 +12,7 @@ public sealed class AppearanceSettings
     public string Mode { get; set; } = "Light";
     public string FontFamily { get; set; } = "Consolas";
     public double FontSizePoints { get; set; } = 11;
+    public bool ApplyToWholeWorkbench { get; set; }
     public string ImportedThemeName { get; set; } = "";
     public EditorPalette? ImportedPalette { get; set; }
 
@@ -58,6 +59,11 @@ public sealed class AppearanceSettings
 /// </summary>
 public sealed class EditorPalette
 {
+    public string? WindowBackground { get; set; }
+    public string? PanelBackground { get; set; }
+    public string? ToolbarBackground { get; set; }
+    public string? WindowText { get; set; }
+    public string? Accent { get; set; }
     public string Background { get; set; } = "#FFFFFF";
     public string Foreground { get; set; } = "#20252D";
     public string Comment { get; set; } = "#438451";

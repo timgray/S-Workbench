@@ -54,6 +54,7 @@ public partial class AppearanceWindow : Window
         FontBox.ItemsSource = names;
         FontBox.SelectedItem = draft.FontFamily;
         ModeBox.SelectedIndex = draft.IsDark ? 1 : 0;
+        ScopeBox.SelectedIndex = draft.ApplyToWholeWorkbench ? 1 : 0;
         SizeBox.Text = draft.FontSizePoints.ToString(CultureInfo.CurrentCulture);
         initialized = true;
         UpdatePreview();
@@ -61,6 +62,7 @@ public partial class AppearanceWindow : Window
 
     private bool ReadControls()
     {
+        draft.ApplyToWholeWorkbench = ScopeBox.SelectedIndex == 1;
         draft.Mode = ModeBox.SelectedIndex == 1 ? "Dark" : "Light";
         if (FontBox.SelectedItem is string font)
             draft.FontFamily = font;
@@ -82,11 +84,14 @@ public partial class AppearanceWindow : Window
         if (!initialized || !ReadControls())
             return;
 
+        ScopeBox.IsEnabled = draft.ImportedPalette != null;
+        ModeBox.IsEnabled = !draft.ApplyToWholeWorkbench || draft.ImportedPalette == null;
         ThemeName.Text = draft.ImportedPalette == null
             ? "Matches application appearance" : draft.ImportedThemeName;
 
         try
         {
+            AppearanceTheme.ApplyColors(PreviewFrame.Resources, draft);
             AppearanceTheme.ApplyEditor(preview, draft);
             preview.SyntaxHighlighting = AppearanceTheme.CreateHighlighting(draft.GetPalette());
         }
